@@ -1,10 +1,11 @@
 {
   "name": "bloodline-game",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "Bloodline - a multi-era, multi-generational life-simulation game. Static site (public/) plus Netlify Functions backend (netlify/functions/) for optional cloud save, play stats, and player feedback.",
   "scripts": {
-    "test": "node scripts/check.mjs"
+    "test": "node scripts/check.mjs",
+    "build:itch": "node scripts/build-itch.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^8.1.0",

@@ -181,6 +181,14 @@
   .post-life-prompt{ max-width:480px; margin:18px auto; padding:14px; border:1px solid var(--accent); background:#161a26; border-radius:8px; }
   .post-life-prompt h4{ margin:0 0 5px; }
   .post-life-prompt p{ margin:0 0 10px; color:var(--text-dim); font-size:0.84rem; }
+  .itch-rate-prompt{ position:relative; text-align:left; border-color:var(--warn); }
+  .itch-rate-prompt .tree-close{ top:10px; right:10px; }
+  a.btn-primary, a.btn-secondary{
+    font-family:inherit; font-size:0.9rem; font-weight:600; border-radius:10px;
+    padding:10px 16px; cursor:pointer; text-decoration:none; display:inline-block; line-height:1.2;
+  }
+  a.btn-primary{ color:#0f1119; }
+  a.btn-secondary:hover{ filter:brightness(1.15); }
 
   /* challenge seeds */
   .challenge-banner{ background:#1f1a10; border:1px solid var(--warn); border-radius:10px; padding:14px; margin:14px 0; }
@@ -253,7 +261,7 @@
   <div id="faq-overlay" class="tree-overlay"></div>
   <div id="theme-overlay" class="tree-overlay"></div>
   <input type="file" id="load-input" accept=".json,application/json" style="display:none;">
-  <footer>Prototype v0.9.0 · Bloodline · manual save/load always works; cloud save is optional and off until you choose it</footer>
+  <footer>Prototype v0.9.1 · Bloodline · manual save/load always works; cloud save is optional and off until you choose it</footer>
 </div>
 
 <script>
@@ -463,7 +471,7 @@ const JOBS = {
     fallback: [
       { title:'Street Sweeper', prereq:{} },
       { title:'Dockworker', prereq:{} },
-      { title:'Laundromat Attendant', prereq:{} },
+      { title:'Laundry Worker', prereq:{} },
     ],
     standard: [
       { title:'Factory Line Worker', prereq:{str:40} },
@@ -1000,10 +1008,17 @@ const BRACKET_ACTIONS = {
   kid:[
     {id:'study', label:'Study hard', category:'School',
      texts:["{name} actually enjoyed the homework tonight.","{name} aced a pop quiz.","{name} stayed focused through a tough assignment."],
-     effect:{smarts:[6,11]}},
+     effect:{smarts:[6,11]},
+     // "Pop quiz" is mid-20th-century classroom slang. Earlier eras recite and drill.
+     eraOverrides:{
+       wildwest:{ texts:["{name} worked through the lesson until it stuck.","{name} recited the lesson without a stumble.","{name} stayed with a hard passage until it made sense."] },
+       twenties:{ texts:["{name} actually enjoyed the lesson tonight.","{name} came first in the class recitation.","{name} stayed focused through a tough assignment."] },
+     }},
     {id:'join_sport', label:'Join a sports team', category:'Activities',
      texts:["{name} scored a goal for the first time.","{name} is getting stronger every practice.","{name} rode the bench but cheered loudly anyway."],
-     effect:{health:[5,9], happiness:[4,7], strength:[2,4], agility:[2,4]}},
+     effect:{health:[5,9], happiness:[4,7], strength:[2,4], agility:[2,4]},
+     // Organized school teams with benches and goal lines aren't a frontier-school thing.
+     eraOverrides:{ wildwest:{ label:'Join the town games', texts:["{name} won a footrace at the town social.","{name} is getting stronger with every contest.","{name} cheered the winners and vowed to beat them next time."] } }},
     {id:'join_arts', label:'Join an art or music class', category:'Activities',
      texts:["{name} painted something they're actually proud of.","{name} learned three new chords."],
      effect:{happiness:[5,9], smarts:[2,4], imagination:[4,8]}},
@@ -1012,10 +1027,18 @@ const BRACKET_ACTIONS = {
      effect:{health:[5,9], happiness:[3,5], strength:[2,3], agility:[2,3]},
      // Belt-ranked martial arts schools weren't a thing in the American West
      // yet — boxing/wrestling lessons are the period-honest equivalent.
-     eraOverrides:{ wildwest:{ label:'Take boxing lessons', texts:["{name} is getting quick with their fists.","{name} learned to take a hit without flinching."] } }},
+     eraOverrides:{
+       wildwest:{ label:'Take boxing lessons', texts:["{name} is getting quick with their fists.","{name} learned to take a hit without flinching."] },
+       twenties:{ label:'Take boxing lessons', texts:["{name} is getting quick with their fists.","{name} learned to take a hit without flinching."] },
+     }},
     {id:'chores', label:'Do chores for allowance', category:'Money', cap:6,
      texts:["{name} did every chore on the list.","{name} negotiated a slightly better allowance."],
-     effect:{money:[5,12], happiness:[-1,2]}},
+     effect:{money:[5,12], happiness:[-1,2]},
+     // A weekly "allowance" is a later parenting habit. Earlier kids earn a few coins, or just help.
+     eraOverrides:{
+       wildwest:{ label:'Do extra chores for a few coins', texts:["{name} did every chore on the list.","{name} earned a few extra coins for the extra work."] },
+       twenties:{ label:'Do chores for spending money', texts:["{name} did every chore on the list.","{name} talked the folks into a little more spending money."] },
+     }},
     {id:'lemonade', label:'Run a lemonade stand', category:'Money', minAge:7,
      texts:["Business was good — {name} sold out early.","{name} barely broke even but had fun."],
      effect:{money:[4,18], happiness:[2,5]},
@@ -1033,7 +1056,11 @@ const BRACKET_ACTIONS = {
   teen:[
     {id:'study_hard', label:'Study hard', category:'School',
      texts:["{name} pulled a great grade on a big test.","{name} is actually getting ahead in class."],
-     effect:{smarts:[6,11]}},
+     effect:{smarts:[6,11]},
+     eraOverrides:{
+       wildwest:{ texts:["{name} recited the lesson clean through.","{name} is actually getting ahead of the reader."] },
+       twenties:{ texts:["{name} pulled a strong mark on a big examination.","{name} is actually getting ahead in class."] },
+     }},
     {id:'varsity', label:'Join a varsity sport', category:'Activities',
      texts:["{name} made varsity.","{name} had a breakout game this season."],
      effect:{health:[6,10], happiness:[4,7], strength:[3,6], agility:[3,6]},
@@ -1043,15 +1070,24 @@ const BRACKET_ACTIONS = {
      eraOverrides:{ wildwest:{ label:'Join in the town games', texts:["{name} held their own at the town games.","{name} is getting a real reputation at the county fair contests."] } }},
     {id:'band_arts', label:'Join band or the arts program', category:'Activities',
      texts:["{name} landed a solo.","{name} got into the school showcase."],
-     effect:{happiness:[5,9], smarts:[2,4], imagination:[3,6]}},
+     effect:{happiness:[5,9], smarts:[2,4], imagination:[3,6]},
+     eraOverrides:{ wildwest:{ label:'Learn music or drawing', texts:["{name} got a tune down well enough to play at the social.","{name} filled a sketchbook with the town and the hills."] } }},
     {id:'martial_arts_t', label:'Train in martial arts', category:'Activities',
      texts:["{name} tested for a new belt.","{name} is getting seriously disciplined about training."],
      effect:{health:[6,10], happiness:[3,5], strength:[3,5], agility:[3,5]},
-     eraOverrides:{ wildwest:{ label:'Train in boxing', texts:["{name} tested their nerve against a tough sparring partner.","{name} is getting seriously disciplined about training."] } }},
+     eraOverrides:{
+       wildwest:{ label:'Train in boxing', texts:["{name} tested their nerve against a tough sparring partner.","{name} is getting seriously disciplined about training."] },
+       twenties:{ label:'Train in boxing', texts:["{name} tested their nerve against a tough sparring partner.","{name} is getting seriously disciplined about training."] },
+     }},
     {id:'workout', label:'Hit the gym', category:'Health',
      texts:["{name} is noticeably stronger this year.","{name} actually stuck with a routine."],
      effect:{health:[5,9], looks:[3,6], strength:[4,7], agility:[2,4]},
-     eraOverrides:{ wildwest:{ label:'Put in hard physical labor', texts:["{name} is noticeably stronger this year.","{name} actually stuck with a routine of chopping wood and hauling water."] } }},
+     // "Hit the gym" is late-20th-century slang. Earlier eras train, labor, or use a gymnasium.
+     eraOverrides:{
+       wildwest:{ label:'Put in hard physical labor', texts:["{name} is noticeably stronger this year.","{name} actually stuck with a routine of chopping wood and hauling water."] },
+       twenties:{ label:'Train at the gymnasium', texts:["{name} is noticeably stronger this year.","{name} kept showing up at the gymnasium."] },
+       postwar:{ label:'Work out', texts:["{name} is noticeably stronger this year.","{name} actually stuck with a training routine."] },
+     }},
     {id:'throw_party', label:'Throw a party', category:'Social', cost:20,
      texts:["The party was legendary.","Word got around — {name}'s parties are the ones to go to."],
      effect:{happiness:[8,13], closeness:0}},
@@ -1059,18 +1095,32 @@ const BRACKET_ACTIONS = {
      texts:["{name} put in real hours helping out.","{name} felt good about giving back."],
      effect:{happiness:[4,7], smarts:[2,4]}},
     {id:'part_time_job', label:'Get a part-time job', category:'Money', minAge:14, special:'teen_job',
-     texts:["{name} landed a part-time gig."],
+     texts:["{name} landed a part-time job."],
      effect:{}},
     {id:'enroll_degree_t', label:'Pursue an apprenticeship/training', category:'School', minAge:14, special:'enroll_degree', texts:[], effect:{}},
     {id:'side_hustle_t', label:'Start a small side hustle', category:'Money',
      texts:["{name}'s little business actually turned a profit.","{name} hustled hard this year."],
-     effect:{money:[15,45], happiness:[1,3]}},
+     effect:{money:[15,45], happiness:[1,3]},
+     // "Side hustle" / "gig" is modern work slang. The money mechanic is timeless; the wording is not.
+     eraOverrides:{
+       wildwest:{ label:'Take on extra paying work', texts:["{name}'s extra work actually turned a profit.","{name} put in long hours of extra work this year."] },
+       twenties:{ label:'Pick up odd jobs', texts:["{name}'s odd jobs actually turned a profit.","{name} picked up extra work wherever it was offered."] },
+       postwar:{ label:'Pick up extra work', texts:["{name}'s extra work actually turned a profit.","{name} put in extra hours after school and it paid."] },
+     }},
     {id:'find_partner', label:'Ask someone out', category:'Social', special:'find_partner',
      texts:["{name} worked up the nerve and asked someone out."],
-     effect:{happiness:[5,9]}},
+     effect:{happiness:[5,9]},
+     eraOverrides:{
+       wildwest:{ label:'Pay a call on someone' },
+       twenties:{ label:'Ask someone to step out' },
+     }},
     {id:'academic_competition', label:'Enter an academic competition', category:'School', minSmarts:70,
      texts:["{name} placed at the regional academic competition.","{name}'s hard work paid off on competition day."],
-     effect:{smarts:[4,8], happiness:[4,7], money:[10,30]}},
+     effect:{smarts:[4,8], happiness:[4,7], money:[10,30]},
+     eraOverrides:{
+       wildwest:{ label:'Enter the county spelling match', texts:["{name} took the county spelling match.","{name}'s recitation won the day at the school exhibition."] },
+       twenties:{ label:'Enter a scholarship contest', texts:["{name} placed in a city-wide contest.","{name}'s hard work paid off on contest day."] },
+     }},
     {id:'skip_class', label:'Skip class', category:'Risk',
      texts:["{name} got away with it.","{name} got caught and it was not fun."],
      effect:{happiness:[3,7], smarts:[-6,-2]}},
@@ -1093,11 +1143,20 @@ const BRACKET_ACTIONS = {
      effect:{health:[4,8], happiness:[3,6], strength:[3,5], agility:[3,5]}},
     {id:'side_hustle_a', label:'Pick up a side hustle', category:'Money',
      texts:["The side gig brought in solid extra cash.","{name} is getting good at balancing two things at once."],
-     effect:{money:[25,70], health:[-2,0]}},
+     effect:{money:[25,70], health:[-2,0]},
+     eraOverrides:{
+       wildwest:{ label:'Take on extra paying work', texts:["The extra work brought in solid cash.","{name} is getting good at balancing two things at once."] },
+       twenties:{ label:'Pick up odd jobs', texts:["The odd jobs brought in solid extra cash.","{name} is getting good at balancing two things at once."] },
+       postwar:{ label:'Pick up extra work', texts:["The extra work brought in solid cash.","{name} is getting good at balancing two things at once."] },
+     }},
     {id:'hit_gym_a', label:'Hit the gym', category:'Health',
      texts:["{name} is in the best shape in years.","{name} actually kept the New Year's resolution this time."],
      effect:{health:[5,9], looks:[2,5], strength:[3,6], agility:[2,4]},
-     eraOverrides:{ wildwest:{ label:'Keep up hard physical work', texts:["{name} is in the best shape in years.","{name} actually kept up with it, dawn to dusk."] } }},
+     eraOverrides:{
+       wildwest:{ label:'Keep up hard physical work', texts:["{name} is in the best shape in years.","{name} actually kept up with it, dawn to dusk."] },
+       twenties:{ label:'Keep training', texts:["{name} is in the best shape in years.","{name} kept at it, week after week."] },
+       postwar:{ label:'Keep up a training routine', texts:["{name} is in the best shape in years.","{name} actually stuck with it this year."] },
+     }},
     {id:'take_class', label:'Take a class', category:'Growth', cost:40,
      texts:["{name} picked up a genuinely useful new skill.","The class was tough but worth it."],
      effect:{smarts:[6,10]}},
@@ -1123,7 +1182,8 @@ const BRACKET_ACTIONS = {
   senior:[
     {id:'garden', label:'Take up gardening', category:'Hobbies',
      texts:["{name}'s garden is the pride of the block.","{name} lost track of time pulling weeds, happily."],
-     effect:{happiness:[5,8], health:[2,4], imagination:[1,3]}},
+     effect:{happiness:[5,8], health:[2,4], imagination:[1,3]},
+     eraOverrides:{ wildwest:{ texts:["{name}'s garden is the talk of town.","{name} lost track of time pulling weeds, happily."] } }},
     {id:'fish', label:'Go fishing', category:'Hobbies',
      texts:["{name} caught the big one this time.","{name} spent a quiet morning by the water."],
      effect:{happiness:[5,9]}},
@@ -1132,7 +1192,11 @@ const BRACKET_ACTIONS = {
      effect:{happiness:[10,15]}},
     {id:'volunteer_s', label:'Volunteer at the community center', category:'Hobbies',
      texts:["{name} is a fixture down at the community center now.","Everyone there knows {name} by name."],
-     effect:{happiness:[6,9]}},
+     effect:{happiness:[6,9]},
+     eraOverrides:{
+       wildwest:{ label:'Help at the church and town socials', texts:["{name} is a fixture at the church socials now.","Everyone in town knows {name} by name."] },
+       twenties:{ label:'Volunteer at the settlement house', texts:["{name} put in real hours at the settlement house.","Everyone there knows {name} by name."] },
+     }},
     {id:'memoirs', label:'Write your memoirs', category:'Hobbies', minImagination:60,
      texts:["{name}'s memoirs turned out to be a genuinely great read — family fought over who got the first copy.","{name} finally got the stories down on paper, and it felt like putting a whole life in order."],
      effect:{happiness:[8,14], money:[10,30]}},
@@ -1182,7 +1246,7 @@ function worldEventPool(eraId, bracket){
     ], toddler:[
       {t:"{name} declared war on the dog's water bowl and lost.", e:{health:-6}},
       {t:"{name} decided the dog's water bowl was the single most fascinating object in the house.", e:{happiness:3}},
-      {t:"{name} had a full meltdown in the cereal aisle that the whole store will remember.", e:{happiness:-4}, minEraIndex:1},
+      {t:"{name} had a full meltdown in the cereal aisle that the whole store will remember.", e:{happiness:-4}, minEraIndex:2},
       {t:"{name} figured out how to open the cabinet everyone swore was toddler-proof.", e:{happiness:5}},
       {t:"{name} refused to nap on principle and regretted it deeply by dinnertime.", e:{happiness:-3}},
       {t:"{name} shared a toy without being asked, shocking every adult in the room.", e:{happiness:4}},
@@ -1196,9 +1260,10 @@ function worldEventPool(eraId, bracket){
       {t:"The flu went around school and {name} did not escape it.", e:{health:-8}},
       {t:"{name} got picked first for kickball for the first time in recorded history.", e:{happiness:6}, minEraIndex:1},
       {t:"{name} got picked first for a game of tag for the first time in recorded history.", e:{happiness:6}, minEraIndex:0, maxEraIndex:0},
-      {t:"{name} lost a tooth mid-sentence during a class presentation.", e:{happiness:-2}},
+      {t:"{name} lost a tooth mid-sentence during a class presentation.", e:{happiness:-2}, minEraIndex:2},
+      {t:"{name} lost a tooth mid-sentence during a recitation.", e:{happiness:-2}, minEraIndex:0, maxEraIndex:1},
       {t:"{name} turned in a project so good the teacher read it out loud to the whole class.", e:{smarts:5, happiness:4}},
-      {t:"{name} got sent to the principal's office for something that, in hindsight, was pretty funny.", e:{happiness:-3, smarts:1}},
+      {t:"{name} got sent to the principal's office for something that, in hindsight, was pretty funny.", e:{happiness:-3, smarts:1}, minEraIndex:1},
       {t:"{name} won the class geography bee by knowing one obscure capital city.", e:{smarts:5, happiness:3}, minEraIndex:2},
       {t:"{name} won the class recitation contest, word-perfect from memory.", e:{smarts:5, happiness:3}, minEraIndex:0, maxEraIndex:1},
     ],
@@ -1225,7 +1290,7 @@ function worldEventPool(eraId, bracket){
       {t:"A stretch of terrible sleep finally caught up with {name}.", e:{health:-5, happiness:-3}},
       {t:"{name} found forgotten cash in an old coat pocket, which absolutely counts as free money.", e:{money:15, happiness:2}},
       {t:"{name} tried a new recipe that was, against all odds, actually great.", e:{happiness:4}},
-      {t:"{name} got roped into a home renovation project that took three times longer than planned.", e:{money:-35, happiness:-4}},
+      {t:"{name} got roped into a home renovation project that took three times longer than planned.", e:{money:-35, happiness:-4}, minEraIndex:2},
     ],
     senior:[
       {t:"{name} held court telling the same stories the grandkids pretend they haven't heard before.", e:{happiness:8}},
@@ -1235,7 +1300,8 @@ function worldEventPool(eraId, bracket){
       {t:"{name} finally beat their own record at the crossword, and will be mentioning it for weeks.", e:{happiness:5, smarts:2}, minEraIndex:1},
       {t:"{name} whittled a walking stick good enough that half the porch wants one now.", e:{happiness:5, smarts:1}, minEraIndex:0, maxEraIndex:0},
       {t:"{name} won the neighborhood's unofficial pie contest and will absolutely not let anyone forget it.", e:{happiness:7}},
-      {t:"{name} found a stack of old savings bonds tucked in a drawer, forgotten for decades.", e:{money:40, happiness:4}},
+      {t:"{name} found a stack of old savings bonds tucked in a drawer, forgotten for decades.", e:{money:40, happiness:4}, minEraIndex:2},
+      {t:"{name} found a faded banknote and a few coins tucked in the family Bible.", e:{money:40, happiness:4}, minEraIndex:0, maxEraIndex:1},
       {t:"An old friend from way back called completely out of the blue, and they talked for hours.", e:{happiness:8}},
       {t:"{name}'s hearing aid picked the single worst possible moment to start whistling.", e:{happiness:-3}, minEraIndex:2},
       {t:"{name}'s eyesight isn't what it used to be, and a new pair of spectacles took some getting used to.", e:{happiness:-2}, minEraIndex:0, maxEraIndex:1},
@@ -1247,6 +1313,9 @@ function worldEventPool(eraId, bracket){
       toddler:[
         {t:"{name} had a full meltdown right in the middle of the general store that the whole town will remember.", e:{happiness:-4}},
       ],
+      kid:[
+        {t:"{name} got kept after lessons by the schoolmaster for something that, in hindsight, was pretty funny.", e:{happiness:-3, smarts:1}},
+      ],
       teen:[
         {t:"{name} got bucked clean off a green-broke horse in front of half the town.", e:{happiness:-4, health:-4}},
         {t:"{name} won a footrace at the town social and swaggered about it for a week.", e:{happiness:5, looks:1}},
@@ -1255,13 +1324,18 @@ function worldEventPool(eraId, bracket){
         {t:"{name} panned for gold for weeks and came away with mostly gravel.", e:{money:-15, happiness:-3}},
         {t:"{name} made it through a brutal frontier winter by sheer stubbornness.", e:{health:-10, happiness:-4}},
         {t:"{name} helped drive cattle all the way to the railhead and got paid well for the trouble.", e:{money:35, health:-5}},
+        {t:"{name} got roped into rebuilding the barn, and it took three times longer than anyone promised.", e:{money:-35, happiness:-4}},
       ],
     },
     twenties:{
+      toddler:[
+        {t:"{name} had a full meltdown in the middle of the department store that the whole floor will remember.", e:{happiness:-4}},
+      ],
       adult:[
         {t:"{name} put money in the market on a tip from a guy at the speakeasy — and it actually paid off.", e:{money:60, happiness:5}},
         {t:"{name} lost a painful chunk of savings on a bet that seemed like a sure thing.", e:{money:-40, happiness:-6}},
         {t:"{name}'s motorcar wouldn't turn over all week and the mechanic charged for the trouble.", e:{money:-25, happiness:-3}},
+        {t:"{name} got roped into fixing up the house, and it took three times longer than planned.", e:{money:-35, happiness:-4}},
       ],
     },
     postwar:{ adult:[
@@ -1810,7 +1884,7 @@ const FAQ_ENTRIES = [
     a:"You're automatically hired the year you turn 18 (unless you're on a college sports track — see Sports & Activities). You're placed into the best job your stats and any completed degree/apprenticeship qualify you for out of three tiers: a no-requirement fallback tier, a standard tier gated by one or two stats, and a desirable tier that usually needs a real stat combination plus a finished degree. Check the Career Board on the Finances tab to see every job in your era and exactly what each one needs.",
     tags:['career','hired','work','18'] },
   { id:'teen-job', category:'Jobs & Careers', q:"Can I work before I'm an adult?",
-    a:"Yes — teenagers age 14+ can take the \"Get a part-time job\" action for a lower-paying part-time gig, on top of whatever else they're doing.",
+    a:"Yes — teenagers age 14+ can take the \"Get a part-time job\" action for a lower-paying part-time job, on top of whatever else they're doing.",
     tags:['part-time','teen','teenager'] },
   { id:'raises', category:'Jobs & Careers', q:"How do raises work?",
     a:"Every year you're employed, your salary grows automatically: a small baseline raise just for staying in the job (it grows the longer you stay, capping at 8%), multiplied by a performance factor tied to your Smarts — higher Smarts means faster raises. You can also ask for a one-off raise as a separate yearly action.",
@@ -2197,6 +2271,16 @@ const SPORTS_TIER_LABELS_ERA = {
     pro: ['Newcomer','Regular','Local Favorite','Champion','Legend of the Circuit'],
   },
 };
+function sportsStageHeading(stage, eraId){
+  if(eraId === 'wildwest'){
+    if(stage === 'school') return 'Town Games';
+    if(stage === 'college') return 'Regional Circuit';
+    return 'Prize Circuit';
+  }
+  if(stage === 'school') return 'School Athletics';
+  if(stage === 'college') return 'College Athletics';
+  return 'Pro Athletics';
+}
 function sportsLadderTiers(stage, eraId){
   const override = SPORTS_TIER_LABELS_ERA[eraId] && SPORTS_TIER_LABELS_ERA[eraId][stage];
   if(override) return override;
@@ -2268,6 +2352,8 @@ function recordSkillPractice(c, actionId){
 // practice reps rather than the action label.
 const MARTIAL_ARTS_BELTS_ERA = {
   wildwest: ['Green Hand','Scrapper','Brawler','Tough Customer','Local Toughest','Regional Contender','Circuit Fighter','Champion Boxer'],
+  // Colored-belt karate schools are a postwar American habit. The Twenties fought in boxing clubs.
+  twenties: ['Novice','Sparring Partner','Club Fighter','Local Contender','City Contender','Regional Contender','Title Contender','Champion'],
 };
 function skillsHtml(c){
   if(!c.skills) return '';
@@ -2276,12 +2362,12 @@ function skillsHtml(c){
   if(c.skills.sports > 0) rows.push(`<div>Sports: <strong>${skillTier(SPORTS_TIERS, c.skills.sports, 4)}</strong></div>`);
   if(c.sportsStage){
     const tier = sportsLadderTier(c.sportsStage, c.sportsStageReps, eraId);
-    const stageLabel = c.sportsStage === 'school' ? 'School Athletics' : c.sportsStage === 'college' ? 'College Athletics' : 'Pro Athletics';
+    const stageLabel = sportsStageHeading(c.sportsStage, eraId);
     if(tier) rows.push(`<div>${stageLabel}: <strong>${tier.label}</strong></div>`);
   }
   if(c.skills.martialArts > 0){
     const belts = MARTIAL_ARTS_BELTS_ERA[eraId] || MARTIAL_ARTS_BELTS;
-    const label = eraId === 'wildwest' ? 'Boxing' : 'Martial Arts';
+    const label = (eraId === 'wildwest' || eraId === 'twenties') ? 'Boxing' : 'Martial Arts';
     rows.push(`<div>${label}: <strong>${skillTier(belts, c.skills.martialArts, 3)}</strong></div>`);
   }
   if(c.skills.academic > 0) rows.push(`<div>Academic Track: <strong>${skillTier(ACADEMIC_TIERS, c.skills.academic, 4)}</strong></div>`);
@@ -2609,11 +2695,15 @@ function applyMilestones(c){
     advanceSportsStage(c);
     if(c.sportsStage !== 'pro'){
       const { title } = assignStandardJob(c);
-      logEvent(c, `${firstName(c.name)}'s college athletic career wound down without a pro contract — they took a job as a ${title} instead.`, '', true);
+      const msg = era.id === 'wildwest'
+        ? `${firstName(c.name)}'s run on the regional circuit wound down without a champion's purse — they took a job as a ${title} instead.`
+        : `${firstName(c.name)}'s college athletic career wound down without a pro contract — they took a job as a ${title} instead.`;
+      logEvent(c, msg, '', true);
     }
   }
   if(c.age === 65 && c.job){
     logEvent(c, `${firstName(c.name)} retired after years as a ${c.job}.`, '', true);
+    c.lastJob = c.job;
     c.job = null;
     if(c.sportsStage === 'pro') c.sportsStage = null;
     if(c.secondJob){ c.secondJob = null; c.secondSalary = 0; }
@@ -2806,6 +2896,7 @@ function killCharacter(c){
   state.familyLog.push({
     gen:c.generation, name:c.name, era:ERAS[c.eraIndex].name, eraId:ERAS[c.eraIndex].id,
     age:c.age, money:c.money, savings:c.savings||0, debt:outstandingDebt(c), peakStat: topStat(c), causeOfDeath:c.causeOfDeath, highlight: topHighlightText(c),
+    job: c.job || c.lastJob || null,
   });
   trackEvent('life_ended', { bloodlineScore: computeBloodlineScore(), achievementsUnlocked: state.achievementsUnlocked || [] });
   trackMilestone('first_life_completed');
@@ -2838,23 +2929,142 @@ function topShareHighlights(c, n){
   return legendaryHighlights.concat(otherHighlights).slice(0, n);
 }
 
+// Where word of mouth should land. Real <a target="_blank"> links, not
+// window.top navigation, so this still works inside itch.io's iframe.
+const ITCH_URL = 'https://wilmoticus.itch.io/bloodline';
+const PLAY_URL = 'https://playbloodline.netlify.app';
+const ITCH_RATING_KEY = 'bloodline_itch_rating';
+const ERA_SHARE_LABEL = {
+  wildwest:'Wild West', twenties:'Roaring Twenties', postwar:'postwar', modern:'modern-day', future:'2080s',
+};
+
+function loadItchRating(){
+  const fresh = { rated:false, firstShown:false, firstDismissed:false, milestoneShown:false, milestoneDismissed:false };
+  try{
+    const raw = localStorage.getItem(ITCH_RATING_KEY);
+    if(!raw) return fresh;
+    const parsed = JSON.parse(raw);
+    return Object.assign(fresh, parsed);
+  } catch(e){ return fresh; }
+}
+function saveItchRating(rec){
+  try{ localStorage.setItem(ITCH_RATING_KEY, JSON.stringify(rec)); }catch(e){}
+}
+// Once after the first death, and once more at generation 3 if they haven't
+// rated. Dismissing or rating is stored in localStorage so it never nags.
+function itchRatingPromptKind(generation){
+  const rec = loadItchRating();
+  if(rec.rated) return null;
+  if(!rec.firstShown && !rec.firstDismissed) return 'first';
+  if(generation >= 3 && !rec.milestoneShown && !rec.milestoneDismissed) return 'milestone';
+  return null;
+}
+function noteItchRatingShown(kind){
+  const rec = loadItchRating();
+  if(kind === 'first') rec.firstShown = true;
+  if(kind === 'milestone') rec.milestoneShown = true;
+  saveItchRating(rec);
+}
+function dismissItchRating(kind){
+  const rec = loadItchRating();
+  if(kind === 'first'){ rec.firstShown = true; rec.firstDismissed = true; }
+  if(kind === 'milestone'){ rec.milestoneShown = true; rec.milestoneDismissed = true; }
+  saveItchRating(rec);
+  const el = document.getElementById('itch-rate-prompt');
+  if(el) el.remove();
+}
+function markItchRated(){
+  const rec = loadItchRating();
+  rec.rated = true;
+  rec.firstShown = true;
+  rec.milestoneShown = true;
+  saveItchRating(rec);
+  const el = document.getElementById('itch-rate-prompt');
+  if(el) el.remove();
+}
+function itchRatingPromptHtml(kind){
+  const headline = kind === 'milestone' ? 'Three generations in' : 'Enjoying Bloodline?';
+  const body = kind === 'milestone'
+    ? 'You carried the family to a third generation. If you are still enjoying it, a rating on itch.io helps more people find the game.'
+    : 'If this life was worth playing, a rating on itch.io helps more people find the game. One click, and this will not keep asking.';
+  return `
+    <div class="post-life-prompt itch-rate-prompt" id="itch-rate-prompt">
+      <button class="tree-close" id="itch-rate-dismiss" type="button" aria-label="Dismiss">✕</button>
+      <h4>${headline}</h4>
+      <p>${body}</p>
+      <div class="btn-row" style="justify-content:flex-start;margin:0;">
+        <a class="btn-primary" id="itch-rate-link" href="${ITCH_URL}" target="_blank" rel="noopener noreferrer">Rate it on itch.io</a>
+        <button class="btn-secondary" id="itch-rate-later" type="button">Not now</button>
+      </div>
+    </div>`;
+}
+function wireItchRatingPrompt(kind){
+  const dismiss = document.getElementById('itch-rate-dismiss');
+  const later = document.getElementById('itch-rate-later');
+  const link = document.getElementById('itch-rate-link');
+  if(dismiss) dismiss.onclick = ()=> dismissItchRating(kind);
+  if(later) later.onclick = ()=> dismissItchRating(kind);
+  if(link) link.onclick = ()=>{ markItchRated(); trackMilestone('follow_clicked'); };
+  noteItchRatingShown(kind);
+  trackMilestone('follow_prompt_shown');
+}
+
+function shareRole(entry){
+  const eraId = entry.eraId || eraIdFromName(entry.era);
+  const eraLabel = ERA_SHARE_LABEL[eraId] || entry.era || 'Bloodline';
+  const job = (entry.job || '').trim();
+  return job ? `${eraLabel} ${job}` : `${eraLabel} life`;
+}
+function withArticle(phrase){
+  return (/^[aeiou]/i.test(phrase) ? 'an ' : 'a ') + phrase;
+}
+// The one-line hook: "My Bloodline: 4 generations, from a Wild West rancher to a 2080s physician."
+function generateBloodlineSummary(){
+  const chain = buildTreeChain();
+  const score = computeBloodlineScore().toLocaleString();
+  const n = chain.length;
+  if(!n) return `My Bloodline is just getting started. Bloodline Score ${score}.`;
+  const from = shareRole(chain[0]);
+  const to = shareRole(chain[n - 1]);
+  if(n === 1) return `My Bloodline: 1 generation, ${withArticle(from)}. Bloodline Score ${score}.`;
+  if(from === to) return `My Bloodline: ${n} generations as ${withArticle(from)}. Bloodline Score ${score}.`;
+  return `My Bloodline: ${n} generations, from ${withArticle(from)} to ${withArticle(to)}. Bloodline Score ${score}.`;
+}
+function generateBloodlineShareText(){
+  const chain = buildTreeChain();
+  const lines = ['🩸 BLOODLINE', generateBloodlineSummary(), ''];
+  chain.forEach(f=>{
+    const job = f.job ? ` · ${f.job}` : '';
+    const end = f.alive ? `age ${f.age}, still living` : `lived to ${f.age}`;
+    lines.push(`Gen ${f.gen}: ${f.name} — ${f.era}${job} — ${end}`);
+  });
+  lines.push('');
+  lines.push(`Play free → ${ITCH_URL}`);
+  lines.push(PLAY_URL);
+  return lines.join('\n');
+}
+
 // One-tap public share links — X/Twitter and Reddit's own "intent"/"submit"
 // URLs open a pre-filled compose window in a new tab; the player still has
 // to review and hit post themselves, nothing is posted automatically. This
 // exists because the only share option before this was "copy to clipboard,"
 // which is real friction between a good death and an actual public post.
-function socialShareContent(c){
-  const era = ERAS[c.eraIndex];
+// The tweet text includes the itch link itself (target=_blank on the button)
+// so it still opens from inside itch.io's iframe.
+function socialShareContent(){
+  const summary = generateBloodlineSummary();
   const challenge = state.activeChallenge ? CHALLENGES.find(ch=>ch.id===state.activeChallenge) : null;
-  const url = challenge ? challengeShareUrl(challenge.id) : 'https://playbloodline.netlify.app';
-  const text = `${firstName(c.name)} lived to ${c.age} in ${era.name} and died of ${c.causeOfDeath}. 🩸 Bloodline — play free:`;
-  return { text, url };
+  const text = challenge
+    ? `${summary} Same challenge: ${challengeShareUrl(challenge.id)} Play free: ${ITCH_URL}`
+    : `${summary} Play free: ${ITCH_URL}`;
+  return { text, url: ITCH_URL };
 }
-function socialShareUrls(c){
-  const { text, url } = socialShareContent(c);
+function socialShareUrls(){
+  const { text } = socialShareContent();
+  const summary = generateBloodlineSummary();
   return {
-    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
-    reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(text)}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
+    reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(ITCH_URL)}&title=${encodeURIComponent(summary)}`,
   };
 }
 
@@ -2866,9 +3076,10 @@ function generateShareText(c){
   const challenge = state.activeChallenge ? CHALLENGES.find(ch=>ch.id===state.activeChallenge) : null;
   const lines = [];
   lines.push('🩸 BLOODLINE');
+  lines.push(generateBloodlineSummary());
   if(challenge) lines.push(`🎯 Challenge: ${challenge.name}`);
   lines.push(`${c.name} — ${era.name} (${era.years})`);
-  lines.push(`Age ${c.age} • ${c.job ? c.job : 'no steady job'} • Died of ${c.causeOfDeath}`);
+  lines.push(`Age ${c.age} • ${(c.job || c.lastJob) ? (c.job || c.lastJob) : 'no steady job'} • Died of ${c.causeOfDeath}`);
   lines.push(`Left $${totalEstate.toLocaleString()} to the next generation`);
   if(highlights.length){
     lines.push('');
@@ -2879,9 +3090,9 @@ function generateShareText(c){
   lines.push(`Generation ${c.generation} of the ${surname} bloodline.`);
   if(challenge){
     lines.push(`Think you can beat this start? Same challenge → ${challengeShareUrl(challenge.id)}`);
-  } else {
-    lines.push('Play yours → https://playbloodline.netlify.app');
   }
+  lines.push(`Play free → ${ITCH_URL}`);
+  lines.push(PLAY_URL);
   return lines.join('\n');
 }
 
@@ -2931,7 +3142,7 @@ function drawAvatarOnCanvas(ctx, cx, cy, radius, c, theme){
 }
 function generateShareCanvas(c){
   const canvas = document.createElement('canvas');
-  canvas.width = 900; canvas.height = 1200;
+  canvas.width = 900; canvas.height = 1320;
   const ctx = canvas.getContext('2d');
   const era = ERAS[c.eraIndex];
   const theme = ERA_THEME[era.id] || DEFAULT_THEME;
@@ -2963,9 +3174,17 @@ function generateShareCanvas(c){
   ctx.font = '400 22px "Segoe UI", Arial, sans-serif';
   ctx.fillText(`${era.name} (${era.years})`, canvas.width/2, y);
 
-  y += 40;
+  y += 36;
+  ctx.font = '400 20px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#c7cbdb';
+  wrapCanvasText(ctx, generateBloodlineSummary(), canvas.width - 120).forEach(line=>{
+    ctx.fillText(line, canvas.width/2, y); y += 28;
+  });
+
+  y += 12;
+  ctx.fillStyle = '#9aa1b4';
   ctx.font = '400 22px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`Age ${c.age} · ${c.job || 'no steady job'} · Died of ${c.causeOfDeath}`, canvas.width/2, y);
+  ctx.fillText(`Age ${c.age} · ${c.job || c.lastJob || 'no steady job'} · Died of ${c.causeOfDeath}`, canvas.width/2, y);
 
   y += 44;
   ctx.fillStyle = '#4fd18b';
@@ -2994,20 +3213,103 @@ function generateShareCanvas(c){
   ctx.fillStyle = '#9aa1b4';
   ctx.font = '400 20px "Segoe UI", Arial, sans-serif';
   const surname = c.surname || c.name.split(' ').slice(-1)[0];
-  ctx.fillText(`Generation ${c.generation} of the ${surname} bloodline`, canvas.width/2, canvas.height - 70);
+  ctx.fillText(`Generation ${c.generation} of the ${surname} bloodline`, canvas.width/2, canvas.height - 108);
   ctx.fillStyle = theme.b;
   ctx.font = '700 22px "Segoe UI", Arial, sans-serif';
-  ctx.fillText('Play yours → playbloodline.netlify.app', canvas.width/2, canvas.height - 34);
+  ctx.fillText('Play free → wilmoticus.itch.io/bloodline', canvas.width/2, canvas.height - 70);
+  ctx.font = '400 18px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#9aa1b4';
+  ctx.fillText('playbloodline.netlify.app', canvas.width/2, canvas.height - 36);
 
   return canvas;
 }
-function downloadShareImage(c){
-  const canvas = generateShareCanvas(c);
+function generateFamilyTreeCanvas(){
+  const chain = buildTreeChain();
+  const canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = Math.max(1100, 560 + chain.length * 128);
+  const ctx = canvas.getContext('2d');
+  const bgGrad = ctx.createLinearGradient(0,0,0,canvas.height);
+  bgGrad.addColorStop(0, '#1c2130'); bgGrad.addColorStop(1, '#0f1119');
+  ctx.fillStyle = bgGrad; ctx.fillRect(0,0,canvas.width,canvas.height);
+  const topGrad = ctx.createLinearGradient(0,0,canvas.width,0);
+  topGrad.addColorStop(0, '#7c9eff'); topGrad.addColorStop(1, '#c98bff');
+  ctx.fillStyle = topGrad; ctx.fillRect(0,0,canvas.width,14);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#c98bff';
+  ctx.font = '700 32px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('🩸 BLOODLINE', canvas.width/2, 78);
+  ctx.fillStyle = '#e9ebf2';
+  ctx.font = '700 26px "Segoe UI", Arial, sans-serif';
+  let y = 130;
+  wrapCanvasText(ctx, generateBloodlineSummary(), canvas.width - 120).forEach(line=>{
+    ctx.fillText(line, canvas.width/2, y); y += 34;
+  });
+
+  y += 20;
+  chain.forEach(f=>{
+    const eraId = f.eraId || eraIdFromName(f.era);
+    const color = ERA_COLORS[eraId] || '#7c9eff';
+    ctx.fillStyle = '#161a26';
+    ctx.fillRect(70, y, canvas.width - 140, 100);
+    ctx.fillStyle = color;
+    ctx.fillRect(70, y, 8, 100);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e9ebf2';
+    ctx.font = '700 22px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(`${f.name}  ·  Gen ${f.gen}`, 100, y + 36);
+    ctx.fillStyle = color;
+    ctx.font = '400 18px "Segoe UI", Arial, sans-serif';
+    const job = f.job ? ` · ${f.job}` : '';
+    const end = f.alive ? `age ${f.age}, still living` : `lived to ${f.age}`;
+    ctx.fillText(`${f.era}${job} · ${end}`, 100, y + 68);
+    y += 118;
+  });
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#c98bff';
+  ctx.font = '700 22px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('Play free → wilmoticus.itch.io/bloodline', canvas.width/2, canvas.height - 48);
+  return canvas;
+}
+function downloadCanvasPng(canvas, filename){
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');
-  const safeName = c.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase();
-  a.href = url; a.download = `bloodline-${safeName}-age${c.age}.png`;
+  a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function downloadShareImage(c){
+  const safeName = c.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+  downloadCanvasPng(generateShareCanvas(c), `bloodline-${safeName}-age${c.age}.png`);
+}
+function downloadFamilyTreeImage(){
+  const surname = (treeSurname() || 'bloodline').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+  downloadCanvasPng(generateFamilyTreeCanvas(), `bloodline-${surname}-tree.png`);
+}
+async function copyTextWithFallback(text, btn, idleLabel, textarea){
+  const reset = ()=> setTimeout(()=>{ btn.textContent = idleLabel; }, 1800);
+  try{
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'Copied!';
+  } catch(e){
+    try{
+      const ta = textarea || document.createElement('textarea');
+      if(!textarea){
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+      }
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      if(!textarea) document.body.removeChild(ta);
+      btn.textContent = 'Copied!';
+    } catch(e2){
+      btn.textContent = 'Select the text above to copy';
+    }
+  }
+  reset();
 }
 
 /* ---------- family tree view ---------- */
@@ -3138,6 +3440,7 @@ function buildTreeChain(){
       gen: state.char.generation, name: state.char.name, era: ERAS[state.char.eraIndex].name,
       eraId: ERAS[state.char.eraIndex].id, age: state.char.age, money: state.char.money, savings: state.char.savings||0,
       peakStat: topStat(state.char), causeOfDeath: null,
+      job: state.char.job || state.char.lastJob || null,
       highlight: topHighlightText(state.char), alive: true,
     });
   }
@@ -3173,16 +3476,42 @@ function openFamilyTree(){
   const overlay = document.getElementById('tree-overlay');
   const chain = buildTreeChain();
   const surname = treeSurname();
+  const shareText = generateBloodlineShareText();
+  const socialUrls = socialShareUrls();
   overlay.innerHTML = `
-    <div class="tree-panel">
+    <div class="tree-panel" style="max-width:640px;">
       <button class="tree-close" id="tree-close-btn" aria-label="Close">✕</button>
       <h2 style="margin-top:0;">Family Tree</h2>
       <div class="tree-sub">${chain.length} generation${chain.length===1?'':'s'}${surname ? ` of the ${escapeHtml(surname)} bloodline` : ''} · Bloodline Score: ${computeBloodlineScore().toLocaleString()}</div>
       ${chain.length ? `<div class="tree-chain">${chain.map(treeNodeHtml).join('')}</div>` : '<div class="tree-empty">No ancestors yet — you\'re the first.</div>'}
+      <div class="share-box">
+        <h4>Share this bloodline</h4>
+        <textarea id="tree-share-text" readonly>${escapeHtml(shareText)}</textarea>
+        <div class="btn-row" style="justify-content:center;margin-top:10px;">
+          <button class="btn-secondary" id="tree-copy-share-btn" type="button">Copy text</button>
+          <button class="btn-secondary" id="tree-download-image-btn" type="button">Download image</button>
+        </div>
+        <div class="btn-row" style="justify-content:center;margin-top:8px;">
+          <a class="btn-secondary" id="tree-share-x-link" href="${escapeHtml(socialUrls.twitter)}" target="_blank" rel="noopener noreferrer">Share to X</a>
+        </div>
+      </div>
     </div>`;
   overlay.style.display = 'flex';
   document.getElementById('tree-close-btn').onclick = closeFamilyTree;
   overlay.onclick = (e)=>{ if(e.target === overlay) closeFamilyTree(); };
+  document.getElementById('tree-copy-share-btn').onclick = ()=>{
+    copyTextWithFallback(shareText, document.getElementById('tree-copy-share-btn'), 'Copy text', document.getElementById('tree-share-text'));
+  };
+  document.getElementById('tree-download-image-btn').onclick = ()=>{
+    const btn = document.getElementById('tree-download-image-btn');
+    try{
+      downloadFamilyTreeImage();
+      btn.textContent = 'Downloaded!';
+    } catch(e){
+      btn.textContent = 'Could not generate image';
+    }
+    setTimeout(()=>{ btn.textContent = 'Download image'; }, 1800);
+  };
 }
 
 function closeFamilyTree(){
@@ -3771,7 +4100,8 @@ function renderDeath(c){
   const statLabel = STAT_LABEL_MAP[bonusStat];
   const familyReputation = Math.max(1, Math.min(10, Math.round(computeBloodlineScore() / 75)));
   const shareText = generateShareText(c);
-  const socialUrls = socialShareUrls(c);
+  const socialUrls = socialShareUrls();
+  const ratingKind = itchRatingPromptKind(c.generation);
   const activeChallengeObj = state.activeChallenge ? CHALLENGES.find(ch=>ch.id===state.activeChallenge) : null;
 
   // Two candidate children to choose from at the handoff — real branching, so
@@ -3805,15 +4135,16 @@ function renderDeath(c){
         <h4>Share this life</h4>
         <textarea id="share-text" readonly>${escapeHtml(shareText)}</textarea>
         <div class="btn-row" style="justify-content:center;margin-top:10px;">
-          <button class="btn-secondary" id="copy-share-btn">Copy to Clipboard</button>
+          <button class="btn-secondary" id="copy-share-btn">Copy text</button>
           <button class="btn-secondary" id="download-image-btn">Download Image</button>
           ${activeChallengeObj ? '<button class="btn-secondary" id="copy-challenge-link-btn">Copy Challenge Link</button>' : ''}
         </div>
         <div class="btn-row" style="justify-content:center;margin-top:8px;">
-          <a class="btn-secondary" id="share-x-link" href="${escapeHtml(socialUrls.twitter)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block;">Share to X</a>
-          <a class="btn-secondary" id="share-reddit-link" href="${escapeHtml(socialUrls.reddit)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block;">Share to Reddit</a>
+          <a class="btn-secondary" id="share-x-link" href="${escapeHtml(socialUrls.twitter)}" target="_blank" rel="noopener noreferrer">Share to X</a>
+          <a class="btn-secondary" id="share-reddit-link" href="${escapeHtml(socialUrls.reddit)}" target="_blank" rel="noopener noreferrer">Share to Reddit</a>
         </div>
       </div>
+      ${ratingKind ? itchRatingPromptHtml(ratingKind) : ''}
 
       <div class="btn-row" style="justify-content:center;">
         <button class="btn-primary" id="continue-btn-1">Continue as ${escapeHtml(child1Name)} (strong ${STAT_LABEL_MAP[child1Stat]}) →</button>
@@ -3824,7 +4155,7 @@ function renderDeath(c){
         <p>Three quick answers tell us what to strengthen before adding another era.</p>
         <div class="btn-row" style="justify-content:center;margin:0;">
           <button class="btn-secondary" id="post-life-feedback-btn">Answer 3 Questions</button>
-          <a class="btn-secondary" id="follow-itch-link" href="https://wilmoticus.itch.io/bloodline" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block;">Follow on itch.io</a>
+          <a class="btn-secondary" id="follow-itch-link" href="${ITCH_URL}" target="_blank" rel="noopener noreferrer">Follow on itch.io</a>
         </div>
       </div>
       <div class="btn-row" style="justify-content:center;">
@@ -3876,8 +4207,9 @@ function renderDeath(c){
   };
   document.getElementById('feedback-btn-death').onclick = ()=>openFeedbackModal('manual');
   document.getElementById('post-life-feedback-btn').onclick = ()=>openFeedbackModal('post_life');
-  document.getElementById('follow-itch-link').onclick = ()=>trackMilestone('follow_clicked');
-  trackMilestone('follow_prompt_shown');
+  document.getElementById('follow-itch-link').onclick = ()=>{ markItchRated(); trackMilestone('follow_clicked'); };
+  if(ratingKind) wireItchRatingPrompt(ratingKind);
+  else trackMilestone('follow_prompt_shown');
   document.getElementById('faq-btn-death').onclick = openFaqModal;
   document.getElementById('download-image-btn').onclick = ()=>{
     const btn = document.getElementById('download-image-btn');
@@ -3889,23 +4221,8 @@ function renderDeath(c){
     }
     setTimeout(()=>{ btn.textContent = 'Download Image'; }, 1800);
   };
-  document.getElementById('copy-share-btn').onclick = async ()=>{
-    const btn = document.getElementById('copy-share-btn');
-    const resetLabel = ()=> setTimeout(()=>{ btn.textContent = 'Copy to Clipboard'; }, 1800);
-    try{
-      await navigator.clipboard.writeText(shareText);
-      btn.textContent = 'Copied!';
-    } catch(e){
-      try{
-        const ta = document.getElementById('share-text');
-        ta.focus(); ta.select();
-        document.execCommand('copy');
-        btn.textContent = 'Copied!';
-      } catch(e2){
-        btn.textContent = 'Select the text above to copy';
-      }
-    }
-    resetLabel();
+  document.getElementById('copy-share-btn').onclick = ()=>{
+    copyTextWithFallback(shareText, document.getElementById('copy-share-btn'), 'Copy text', document.getElementById('share-text'));
   };
   const copyChallengeBtn = document.getElementById('copy-challenge-link-btn');
   if(copyChallengeBtn && activeChallengeObj){
