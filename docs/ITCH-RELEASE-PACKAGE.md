@@ -1,43 +1,42 @@
-# itch.io Release Package: Bloodline v0.9.0
+# itch.io Release Package: Bloodline v0.9.1
 
 Nothing in this file is published automatically.
 
+Build the upload with `npm run build:itch`. It writes `dist/bloodline-itch-0.9.1.zip` with `index.html` at the zip root. Upload that zip on the itch project (Edit game → Uploads, kind HTML). The embedded player runs inside itch's iframe. Cloud save and the stats teaser call Netlify and fail quietly when those endpoints are absent, so Guest play and manual save/load still work. External links (Rate on itch.io, Share to X, Follow on itch.io) use `target="_blank"`.
+
+Version to show in the devlog and the in-game footer: **v0.9.1**.
+
 ## Devlog Title
 
-Bloodline v0.9.0: Your Family Legacy Matters More
+Bloodline v0.9.1: Share the Bloodline
 
 ## Devlog Body
 
-Bloodline's next update is focused on making the game we already have stronger before adding another era.
+This update is about getting Bloodline in front of more people, and about a few lines that still broke the era you were playing.
 
-The biggest change is the handoff between generations. Your heir now receives more than part of the estate: they carry a defining trait, a family-reputation bonus, and a remembered highlight from their parent's life. The Family tab shows exactly what crossed into the new generation.
+After your first character dies, the game asks once — quietly — if you want to rate it on itch.io. If you dismiss it, it can ask one more time after a third generation, and then it stops. That choice is saved in this browser.
 
-I also tightened the historical-content rules across actions, random events, and storylines. Period-specific restrictions now use one shared system, and the Wild West received another wording pass based on player feedback.
+When a life ends, or from the family tree, you can copy a short summary of the whole bloodline, post it to X, or download a PNG of the family. The text includes the itch link so a friend can actually find the game.
 
-Finally, there is a short three-question survey after a completed life. It does not require an account or cloud save. I am using those answers, along with anonymous progression totals, to decide what should improve next and whether Bloodline is ready for another era.
+I also went through another pass of era wording. A laundromat job no longer shows up in the Twenties, savings bonds wait until they exist, and Wild West kids join the town games instead of a school team with a bench. Side-hustle and "hit the gym" wording stays in the eras where people actually said that.
 
-Please play one complete life, continue as an heir, and tell me:
-
-- Did the era feel believable?
-- Did you want to continue the bloodline?
-- What should improve first?
-
-Thank you for helping shape Bloodline while it is still early.
+Please play one complete life, and if you liked it, rate it on itch.io. That is the single most useful thing you can do for this game right now.
 
 ## Short Release Summary
 
-Inheritance now carries a defining trait, family reputation, and a remembered life highlight into the next generation. This update also strengthens era authenticity, adds anonymous progression measurement, and introduces a three-question post-life survey.
+A one-time itch.io rating prompt after the first death, a shareable bloodline summary (copy, X, and a PNG) from the death screen and the family tree, and another pass of era-inappropriate jobs and events.
 
 ## Storefront Callout
 
-NEW IN v0.9.0: Finish a life to pass down an estate, defining trait, family reputation, and a remembered story to your heir. Then answer three quick questions to help decide what Bloodline improves next.
+NEW IN v0.9.1: Finish a life and share the bloodline — copy a summary, post it, or save a family-tree image. If you're enjoying it, rate Bloodline on itch.io.
 
 ## Manual itch.io Steps
 
-1. Open the Bloodline project editor.
-2. Select **Devlog** in the top navigation.
-3. Create a new post with the title and body above.
-4. Do not publish it until the Netlify production release is live and verified.
-5. Return to **Edit game** and place the storefront callout directly above the long description.
-6. Save, then open **View page** in a new tab and verify the embedded game, callout, and mobile layout.
-7. Publish the devlog after the live game reports v0.9.0 in its footer.
+1. Run `npm run build:itch` and upload `dist/bloodline-itch-0.9.1.zip` (HTML, index at the root).
+2. Open the Bloodline project editor.
+3. Select **Devlog** in the top navigation.
+4. Create a new post with the title and body above.
+5. Do not publish it until the zip is uploaded and the embedded game reports v0.9.1 in its footer.
+6. Return to **Edit game** and place the storefront callout directly above the long description.
+7. Save, then open **View page** in a new tab and verify the embedded game, the rating link, and the mobile layout.
+8. Publish the devlog after the embedded game reports v0.9.1.
