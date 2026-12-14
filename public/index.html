@@ -241,6 +241,45 @@
   .theme-swatch-btn.selected{ border-color:#fff; box-shadow:0 0 0 2px var(--accent); }
   .theme-swatch-btn.locked{ cursor:not-allowed; font-size:1.1rem; display:flex; align-items:center; justify-content:center; }
   .theme-swatch-btn.locked:hover{ transform:none; }
+
+  /* in-game choice modal (replaces prompt/alert/confirm) */
+  #choice-overlay{ z-index:80; }
+  #choice-overlay .story-panel{ max-height:86vh; overflow-y:auto; text-align:left; }
+  #choice-overlay h2{ text-align:center; }
+  #choice-overlay input[type=text]{ margin-bottom:8px; }
+  .heir-list{ display:flex; flex-direction:column; gap:8px; max-width:560px; margin:0 auto 12px; }
+  .heir-list button{ width:100%; text-align:left; }
+  .lineage-note{ max-width:560px; margin:0 auto 12px; text-align:left; background:#161a26; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:0.84rem; line-height:1.45; color:var(--text-dim); }
+  .household-line{ font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; line-height:1.45; }
+
+  /* obituary newspaper */
+  .obit{ text-align:left; margin:0 auto 18px; max-width:680px; padding:22px 22px 18px; border-radius:4px; position:relative; }
+  .death-panel .obit h2.obit-mast{ color:inherit; }
+  .death-panel .obit h3.obit-headline{ color:inherit; }
+  .obit-kicker{ font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:4px; }
+  .obit-mast{ font-size:2rem; margin:0; text-align:center; line-height:1.05; }
+  .obit-date{ text-align:center; font-size:0.78rem; margin:6px 0; letter-spacing:0.04em; }
+  .obit-rule{ border-top:3px solid currentColor; border-bottom:1px solid currentColor; height:4px; margin:6px 0 10px; }
+  .obit-headline{ font-size:1.25rem; line-height:1.25; margin:8px 0; letter-spacing:0.01em; }
+  .obit-sub{ font-size:0.92rem; font-style:italic; margin:0 0 10px; }
+  .obit-body{ font-size:0.9rem; line-height:1.5; margin:0; }
+  .obit-wildwest{ background:#f3e2c4; color:#1c140c; border:3px double #1c140c; font-family:Georgia,'Times New Roman',serif; }
+  .obit-wildwest .obit-mast{ font-variant:small-caps; letter-spacing:0.06em; font-size:2.15rem; }
+  .obit-twenties{ background:#e7e1d4; color:#161616; border:1px solid #161616; font-family:Georgia,'Times New Roman',serif; box-shadow:inset 0 0 0 4px #e7e1d4, inset 0 0 0 5px #161616; }
+  .obit-twenties .obit-mast{ font-weight:800; letter-spacing:0.08em; text-transform:uppercase; font-size:1.7rem; }
+  .obit-twenties .obit-headline{ font-size:1.45rem; text-transform:uppercase; }
+  .obit-postwar{ background:#fbf7ef; color:#1a1a1a; border-top:8px solid #c0392b; font-family:Georgia,'Times New Roman',serif; box-shadow:0 8px 0 rgba(0,0,0,0.04); }
+  .obit-postwar .obit-mast{ color:#c0392b; font-style:italic; font-weight:800; font-size:2.2rem; }
+  .obit-postwar .obit-headline{ text-transform:uppercase; font-size:1.35rem; }
+  .obit-modern{ background:#f7f8fb; color:#12141c; border:1px solid #d5d9e6; border-radius:16px; font-family:'Segoe UI',Roboto,sans-serif; }
+  .obit-modern .obit-mast{ font-family:'Segoe UI',Roboto,sans-serif; font-weight:800; letter-spacing:-0.03em; font-size:1.6rem; }
+  .obit-modern .obit-kicker{ color:#3b6cff; }
+  .obit-modern .obit-rule{ border-color:#d5d9e6; }
+  .obit-modern .obit-headline{ font-family:'Segoe UI',Roboto,sans-serif; font-weight:800; letter-spacing:-0.02em; text-transform:none; font-size:1.35rem; }
+  .obit-future{ background:#071018; color:#d7fbff; border:1px solid #1c6d7a; border-radius:12px; font-family:'Courier New',ui-monospace,monospace; box-shadow:0 0 0 1px #0ff3, 0 0 24px rgba(76,215,242,0.15); }
+  .obit-future .obit-mast{ font-family:'Courier New',ui-monospace,monospace; letter-spacing:0.18em; font-size:1.15rem; color:#7ef0ff; }
+  .obit-future .obit-headline{ color:#f2fff8; text-transform:uppercase; font-size:1.05rem; }
+  .obit-future .obit-sub{ color:#9ee7f0; }
 </style>
 </head>
 <body>
@@ -260,8 +299,9 @@
   <div id="reaction-overlay" class="story-overlay"></div>
   <div id="faq-overlay" class="tree-overlay"></div>
   <div id="theme-overlay" class="tree-overlay"></div>
+  <div id="choice-overlay" class="story-overlay"></div>
   <input type="file" id="load-input" accept=".json,application/json" style="display:none;">
-  <footer>Prototype v0.9.1 · Bloodline · manual save/load always works; cloud save is optional and off until you choose it</footer>
+  <footer>Prototype v0.10.0 · Bloodline · manual save/load always works; cloud save is optional and off until you choose it</footer>
 </div>
 
 <script>
@@ -318,6 +358,52 @@ const ERA_FIRST_NAMES = {
   future: ['Nova','Orion','Zephyr','Indira','Solene','Kairos','Vela','Aster','Lumen','Rin','Anya','Suri','Kian','Jaxon','Kira','Zara','Nyla','Atlas','Corvin','Ilya','Thandiwe','Mika','Sable','Cass','Rhys','Wren','Sol','Enzo','Priya','Amadi'],
 };
 const FIRST_NAMES = Object.values(ERA_FIRST_NAMES).flat();
+// Split so mothers, fathers, partners, and kids get names that read as the
+// gender the relationship label claims. Custom names that match neither list
+// get a stable guess (see inferGenderFromName).
+const ERA_GENDER_NAMES = {
+  wildwest:{
+    woman:['Mabel','Cora','Edith','Alma','Bertha','Josephine','Clara','Winifred','Pearl','Lucinda','Ida','Nettie','Hattie','Dolores','Rosa','Mei'],
+    man:['Otis','Wyatt','Hank','Silas','Jedediah','Frank','Amos','Clyde','Virgil','Jasper','Eli','Chen','Diego','Miguel'],
+  },
+  twenties:{
+    woman:['Mildred','Dorothy','Ruth','Helen','Frances','Evelyn','Gladys','Marion','Vivian','Bernice','Zelda','Josephine','Lucille','Ethel','Beulah'],
+    man:['Harold','Clarence','Walter','Herbert','Raymond','Arthur','Milton','Chester','Elmer','Lester','Langston','Duke','Isaiah','Roosevelt','Malachi'],
+  },
+  postwar:{
+    woman:['Linda','Deborah','Susan','Karen','Sandra','Sharon','Patricia','Barbara','Carol','Judith','Diane','Janet','Nancy','Betty','Carolyn','Yolanda','Gloria'],
+    man:['Gary','Larry','Dennis','Gerald','Ronald','Wayne','Roger','Dale','Kenneth','Vernon','James','Marvin','Curtis'],
+  },
+  modern:{
+    woman:['Emma','Olivia','Sophia','Isabella','Ava','Mia','Amara','Zoe','Priya','Fatima','Jasmine','Camila','Layla','Aaliyah','Ananya','Chloe'],
+    man:['Ethan','Liam','Noah','Mason','Jayden','Elijah','Kai','Malik','Diego','Arjun','Xavier','Hassan','Mateo','Deshawn'],
+  },
+  future:{
+    woman:['Nova','Indira','Solene','Vela','Aster','Lumen','Anya','Suri','Kira','Zara','Nyla','Thandiwe','Mika','Sable','Priya'],
+    man:['Orion','Zephyr','Kairos','Rin','Kian','Jaxon','Atlas','Corvin','Ilya','Cass','Rhys','Wren','Sol','Enzo','Amadi'],
+  },
+};
+function inferGenderFromName(fullName){
+  const first = String(fullName||'').trim().split(/\s+/)[0];
+  const eras = Object.keys(ERA_GENDER_NAMES);
+  for(let i=0;i<eras.length;i++){
+    if(ERA_GENDER_NAMES[eras[i]].woman.indexOf(first) !== -1) return 'woman';
+    if(ERA_GENDER_NAMES[eras[i]].man.indexOf(first) !== -1) return 'man';
+  }
+  let h = 0;
+  for(let i=0;i<first.length;i++) h = (h*33 + first.charCodeAt(i)) >>> 0;
+  return h % 2 ? 'man' : 'woman';
+}
+function firstNameForEraGender(eraId, gender, avoid){
+  const table = ERA_GENDER_NAMES[eraId] || ERA_GENDER_NAMES.modern;
+  const pool = (gender === 'man' ? table.man : table.woman).slice();
+  const skip = {};
+  (avoid||[]).forEach(n=>{ skip[String(n).toLowerCase()] = true; });
+  const filtered = pool.filter(n=>!skip[n.toLowerCase()]);
+  if(filtered.length) return { first:pick(filtered), jr:false };
+  const base = (avoid && avoid[0]) ? String(avoid[0]) : pick(pool);
+  return { first:base, jr:true };
+}
 function firstNameForEra(eraId){ return pick(ERA_FIRST_NAMES[eraId] || FIRST_NAMES); }
 
 const LAST_NAMES = ['Hartley','Voss','Calloway','Reyes','Whitfield','Nakamura','Okafor','Brennan','Solis','Marsh','Kowalski','Delgado','Finch','Ostrander','Callahan','Ashford','Beaumont','Castellano','Duval','Ellsworth','Fairweather','Giordano','Holloway','Ibarra','Jansen','Kimura','Lindqvist','Mercado','Novak','Osei','Petrov','Quintero','Rutherford','Sato','Thackeray','Ueda','Vasquez','Winslow','Yamamoto','Zamora','Abernathy','Blackwood','Chavez','Dupree','Eastman','Farrow','Grayson','Hendricks','Ilyin','Jaramillo','Kwan','Larsen','Mbeki','Nakashima','Odom','Pemberton','Quiroga','Sandoval','Tran','Underhill'];
@@ -413,11 +499,9 @@ function processEnrollment(c){
     const job = bestQualifyingTeenJob(c, era.id);
     c.job = job.title; c.salary = randInt(8,25);
     if(!relByRole(c,'boss')) addRelationship(c, 'boss', pick(BOSS_NAMES));
-    logEvent(c, `${firstName(c.name)} put the training to use with a part-time job as a ${job.title}.`, '');
+    logEvent(c, `${personFirst(c)} put the training to use with a part-time job as ${withArticle(job.title)}.`, '');
   } else if(!c.sportsStage || c.sportsStage === 'school'){
-    const { title, tier } = assignStandardJob(c);
-    const verb = tier === 'desirable' ? 'landed a real career as a' : 'took a job as a';
-    logEvent(c, `${firstName(c.name)} ${verb} ${title}.`, tier === 'desirable' ? 'good' : '');
+    offerAdultJob(c, `${personFirst(c)} finished training and needs a job. Pick one, or skip and take the best offer on the table.`);
   }
 }
 
@@ -658,16 +742,121 @@ function applyJobRaise(c){
 }
 // Shared by the standard age-18 hire and the age-22 "college athletics
 // didn't work out" fallback, so both paths stay in sync.
-function assignStandardJob(c){
+function listQualifyingJobs(c){
+  const eraId = ERAS[c.eraIndex].id;
+  const pool = JOBS[eraId];
+  const jobs = [];
+  const seen = {};
+  if(!pool) return [{ title:'Odd Jobs', tier:'fallback', prereq:{} }];
+  ['desirable','standard','fallback'].forEach(tier=>{
+    (pool[tier]||[]).forEach(j=>{
+      if(!meetsPrereq(c, j.prereq) || seen[j.title]) return;
+      seen[j.title] = true;
+      jobs.push({ title:j.title, tier, prereq:j.prereq||{} });
+    });
+  });
+  if(!jobs.length) jobs.push({ title:'Odd Jobs', tier:'fallback', prereq:{} });
+  return jobs;
+}
+function hireCoworker(c){
   const era = ERAS[c.eraIndex];
-  const job = bestQualifyingJob(c, era.id);
+  const gender = Math.random() < 0.5 ? 'woman' : 'man';
+  const picked = firstNameForEraGender(era.id, gender, takenFirstNames(c));
+  const name = fullNameFromPick(picked, pick(LAST_NAMES));
+  return addRelationship(c, 'coworker', name, {
+    gender, jr:picked.jr, age:Math.max(16, (c.age||18) + randInt(-4, 8)), traits:randomTraits(),
+  });
+}
+function assignSpecificJob(c, job){
+  const era = ERAS[c.eraIndex];
+  const tier = job.tier || 'fallback';
+  const replacing = !!(c.job && (c.jobTier || c.age >= 18));
+  if(replacing){
+    relsByRole(c,'boss').forEach(r=>{ r.active = false; });
+    relsByRole(c,'coworker').forEach(r=>{ r.active = false; });
+  }
   c.job = job.title;
-  c.jobTier = job.tier;
-  c.salary = Math.round(randInt(...era.moneyRange) * JOB_TIER_PAY_MULT[job.tier] + 20);
+  c.jobTier = tier;
+  c.salary = Math.round(randInt(...era.moneyRange) * (JOB_TIER_PAY_MULT[tier] || 0.5) + 20);
   c.jobTenure = 0;
   if(!relByRole(c,'boss')) addRelationship(c, 'boss', pick(BOSS_NAMES));
-  addRelationship(c, 'coworker', firstNameForEra(era.id)+' '+pick(LAST_NAMES));
-  return { title: job.title, tier: job.tier, highSmarts: job.tier === 'desirable' };
+  if(!relByRole(c,'coworker')) hireCoworker(c);
+  return { title:job.title, tier, highSmarts: tier === 'desirable' };
+}
+function assignStandardJob(c){
+  return assignSpecificJob(c, bestQualifyingJob(c, ERAS[c.eraIndex].id));
+}
+function logJobAccepted(c, title, tier){
+  const phrase = withArticle(title);
+  if(tier === 'desirable'){
+    logEvent(c, `${personFirst(c)}'s hard work opened doors — they landed a competitive job as ${phrase}.`, 'good', true);
+  } else {
+    logEvent(c, `${personFirst(c)} took a job as ${phrase}.`, '', true);
+  }
+}
+// At 18 (and whenever training ends) the player picks a job. Skipping falls
+// back to the best role they already qualify for. Fast-forward never opens a modal.
+function offerAdultJob(c, blurb){ queueAdultJobOffer(c, blurb); }
+function queueAdultJobOffer(c, blurb){
+  if(ffActive){
+    if(c._ffJobOffered) return;
+    c._ffJobOffered = true;
+    const assigned = assignStandardJob(c);
+    logJobAccepted(c, assigned.title, assigned.tier);
+    return;
+  }
+  if(!c.pendingJobOffer){
+    c.pendingJobOffer = blurb || `${personFirst(c)} is old enough to work. Choose a job, or skip and take the best offer.`;
+  }
+}
+function maybeOpenJobOffer(c){
+  if(!c || !c.alive || !c.pendingJobOffer || c._jobModalOpen) return;
+  c._jobModalOpen = true;
+  const blurb = c.pendingJobOffer;
+  openJobChoice(c, blurb, ()=>{ c._jobModalOpen = false; c.pendingJobOffer = null; });
+}
+function openJobChoice(c, blurb, onDone){
+  const jobs = listQualifyingJobs(c);
+  const choices = jobs.map(job=>({
+    label:`${job.title} — ${JOB_TIER_LABEL[job.tier] || job.tier}`,
+    primary: job.tier === 'desirable',
+    onClick:()=>{
+      assignSpecificJob(c, job);
+      logJobAccepted(c, job.title, job.tier);
+      if(onDone) onDone();
+      renderGame();
+    },
+  }));
+  if(c.job && c.jobTier){
+    choices.push({
+      label:`Keep working as ${c.job}`,
+      onClick:()=>{
+        logEvent(c, `${personFirst(c)} stayed on as ${withArticle(c.job)}.`, '');
+        if(onDone) onDone();
+        renderGame();
+      },
+    });
+  }
+  choices.push({
+    label:'Skip — take the best available',
+    onClick:()=>{
+      const assigned = assignStandardJob(c);
+      logJobAccepted(c, assigned.title, assigned.tier);
+      if(onDone) onDone();
+      renderGame();
+    },
+  });
+  openChoiceModal({
+    title:'Choose a job',
+    body: blurb,
+    onDismiss:()=>{
+      const assigned = assignStandardJob(c);
+      logJobAccepted(c, assigned.title, assigned.tier);
+      if(onDone) onDone();
+      renderGame();
+    },
+    choices,
+  });
 }
 const SECOND_JOB_HEALTH_COST = [2,5];
 const SECOND_JOB_HAPPINESS_COST = [2,5];
@@ -802,7 +991,13 @@ function outstandingDebt(c){ return (c.loans||[]).reduce((sum,l)=>sum+(l.balance
 function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
 function pick(arr){ return arr[randInt(0,arr.length-1)]; }
 function clamp(v){ return Math.max(0, Math.min(100, v)); }
-function firstName(full){ return full.split(' ')[0]; }
+function firstName(full){ return String(full||'').trim().split(/\s+/)[0] || ''; }
+function isJuniorName(full){ return /\bJr\.?$/i.test(String(full||'').trim()); }
+function personFirst(c){
+  const full = c && c.name ? c.name : '';
+  if(c && (c.jr || isJuniorName(full))) return firstName(full) + ' Jr.';
+  return firstName(full);
+}
 function ageBracket(age){
   if(age<=1) return 'infant';
   if(age<=4) return 'toddler';
@@ -828,10 +1023,13 @@ function pickText(c, key, variants){
 // Teacher/boss names are seeded "Mr./Mrs./Ms. Surname" — splitting on the first
 // space like a normal first name would truncate them to just the title.
 function displayName(r){
-  return (r && (r.role === 'teacher' || r.role === 'boss')) ? r.name : firstName(r ? r.name : '');
+  if(!r) return '';
+  if(r.role === 'teacher' || r.role === 'boss') return r.name;
+  if(r.jr || isJuniorName(r.name)) return firstName(r.name) + ' Jr.';
+  return firstName(r.name);
 }
 function fill(template, c, target){
-  return template.replace(/{name}/g, firstName(c.name)).replace(/{target}/g, target ? displayName(target) : '');
+  return template.replace(/{name}/g, personFirst(c)).replace(/{target}/g, target ? displayName(target) : '');
 }
 
 /* ---------- relationships ---------- */
@@ -844,12 +1042,77 @@ function addRelationship(c, role, name, extra){
 function relsByRole(c, role){ return c.relationships.filter(r=>r.active && r.role===role); }
 function relByRole(c, role){ return relsByRole(c, role)[0]; }
 
-function makeFamily(eraId, surname){
+function eraStartYear(era){
+  const m = String(era && era.years || '').match(/(\d{4})/);
+  return m ? parseInt(m[1], 10) : 1900;
+}
+function eraEndYear(era){
+  const m = String(era && era.years || '').match(/(\d{4})\s*[–-]\s*(\d{4})/);
+  return m ? parseInt(m[2], 10) : eraStartYear(era) + 20;
+}
+function randomTraits(){
+  return { health:randInt(40,85), happiness:randInt(40,80), smarts:randInt(30,75), looks:randInt(30,75), imagination:randInt(25,70), strength:randInt(30,75), agility:randInt(30,75) };
+}
+function inheritTraits(a, b){
+  const out = {};
+  ['health','happiness','smarts','looks','imagination','strength','agility'].forEach(k=>{
+    const av = a && a[k] != null ? a[k] : 50;
+    const bv = b && b[k] != null ? b[k] : 50;
+    out[k] = clamp(Math.round((av + bv) / 2 + randInt(-6, 6)));
+  });
+  return out;
+}
+function fullNameFromPick(picked, surname){
+  const base = picked.first + ' ' + surname;
+  return picked.jr ? (base + ' Jr.') : base;
+}
+function takenFirstNames(c, extra){
+  const names = extra ? extra.slice() : [];
+  if(c && c.name) names.push(personFirst(c).replace(/ Jr\.$/, ''));
+  (c && c.relationships || []).forEach(r=>{
+    if(r && r.name && r.active !== false && !r.deceased) names.push(firstName(r.name));
+  });
+  return names;
+}
+function makeFamily(eraId, surname, playerName, household){
   const rels = [];
-  rels.push({role:'mother', name: firstNameForEra(eraId)+' '+surname});
-  rels.push({role:'father', name: firstNameForEra(eraId)+' '+surname});
-  const numSiblings = randInt(0,2);
-  for(let i=0;i<numSiblings;i++) rels.push({role:'sibling', name: firstNameForEra(eraId)+' '+surname});
+  const avoid = [firstName(playerName||'')];
+  if(household && (household.parents || household.siblings)){
+    (household.parents||[]).forEach(p=>{
+      rels.push({
+        role:p.role, name:p.name, gender:p.gender, age:p.age, traits:p.traits||null,
+        deceased:!!p.deceased, fromLineage:true, jr:!!p.jr || isJuniorName(p.name),
+      });
+      avoid.push(firstName(p.name));
+    });
+    (household.siblings||[]).forEach(s=>{
+      if(s.age == null || s.age < 0) return;
+      rels.push({
+        role:'sibling', name:s.name, gender:s.gender, age:s.age, fromLineage:!!s.fromLineage,
+        jr:!!s.jr || isJuniorName(s.name),
+      });
+      avoid.push(firstName(s.name));
+    });
+  } else {
+    const motherPick = firstNameForEraGender(eraId, 'woman', avoid);
+    const motherName = fullNameFromPick(motherPick, surname);
+    avoid.push(motherPick.first);
+    const fatherPick = firstNameForEraGender(eraId, 'man', avoid);
+    const fatherName = fullNameFromPick(fatherPick, surname);
+    avoid.push(fatherPick.first);
+    const motherAge = randInt(22, 38);
+    const fatherAge = randInt(24, 42);
+    rels.push({role:'mother', name:motherName, gender:'woman', age:motherAge, jr:motherPick.jr, traits:randomTraits()});
+    rels.push({role:'father', name:fatherName, gender:'man', age:fatherAge, jr:fatherPick.jr, traits:randomTraits()});
+    const numSiblings = randInt(0, 2);
+    for(let i=0;i<numSiblings;i++){
+      const gender = Math.random() < 0.5 ? 'woman' : 'man';
+      const picked = firstNameForEraGender(eraId, gender, avoid);
+      avoid.push(picked.first);
+      const age = randInt(0, 8);
+      rels.push({role:'sibling', name:fullNameFromPick(picked, surname), gender, age, jr:picked.jr});
+    }
+  }
   const species = pick(PET_SPECIES[eraId]);
   rels.push({role:'pet', name: pick(PET_NAMES), species});
   return { rels };
@@ -932,18 +1195,75 @@ const ROLE_ACTIONS = {
      texts:["{target} appreciated the thought.","It was a nice surprise for {target}."],
      effect:{closeness:[5,10], happiness:[2,3]}},
   ],
+  interest:[
+    {id:'in_court', label:'Court {target}', category:'Social', special:'start_courting',
+     texts:[], effect:{closeness:[6,12], happiness:[3,6]},
+     eraOverrides:{
+       wildwest:{ label:'Pay a proper call on {target}' },
+       twenties:{ label:'Ask {target} to step out' },
+       postwar:{ label:'Ask {target} on a date' },
+       modern:{ label:'Ask {target} out' },
+       future:{ label:'Send {target} a match ping' },
+     }},
+    {id:'in_pass', label:'Let {target} be', category:'Social', special:'dismiss_interest', texts:[], effect:{}},
+  ],
   partner:[
-    {id:'pt_date', label:'Go on a date with {target}', category:'Social', cost:15,
+    {id:'pt_date', label:'Go on a date with {target}', category:'Social', cost:15, stages:['dating','engaged','married'],
      texts:["{name} and {target} had a night to remember.","{target} planned a sweet little surprise for {name}.","{name} and {target} talked for hours over dinner."],
-     effect:{closeness:[9,15], happiness:[6,10]}},
-    {id:'pt_talk', label:'Have a deep conversation with {target}', category:'Social',
+     effect:{closeness:[9,15], happiness:[6,10]},
+     eraOverrides:{
+       wildwest:{ label:'Spend the evening with {target}', texts:["{name} and {target} sat the evening out on the porch.","{target} saved {name} a seat at the social.","{name} and {target} talked until the lamps burned low."] },
+       twenties:{ label:'Step out with {target}', texts:["{name} and {target} danced until the band packed up.","{target} had a table waiting.","{name} and {target} talked for hours over supper."] },
+     }},
+    {id:'pt_talk', label:'Have a deep conversation with {target}', category:'Social', stages:['dating','engaged','married'],
      texts:["{name} and {target} got real about where things were headed.","{name} and {target} worked through something important."],
      effect:{closeness:[7,12], happiness:[3,6]}},
-    {id:'pt_gift', label:'Surprise {target} with a gift', category:'Social', cost:30,
+    {id:'pt_gift', label:'Surprise {target} with a gift', category:'Social', cost:30, stages:['dating','engaged','married'],
      texts:["{target} was completely caught off guard, in a good way.","{name} nailed it — {target} loved the gift."],
      effect:{closeness:[10,16], happiness:[4,7]}},
-    {id:'pt_propose', label:'Propose to {target}', category:'Social', cost:50, minAge:18, special:'marry',
-     texts:[], effect:{}},
+    {id:'pt_propose', label:'Propose to {target}', category:'Social', cost:50, minAge:18, minCloseness:55, stages:['dating'], special:'engage',
+     texts:[], effect:{},
+     eraOverrides:{
+       wildwest:{ label:"Ask for {target}'s hand", cost:15 },
+       twenties:{ label:'Propose to {target}', cost:30 },
+       postwar:{ label:'Pop the question to {target}', cost:40 },
+       future:{ label:'Propose a life contract to {target}' },
+     }},
+    {id:'pt_wedding', label:'Hold the wedding with {target}', category:'Social', cost:80, minAge:18, stages:['engaged'], special:'marry',
+     texts:[], effect:{},
+     eraOverrides:{
+       wildwest:{ label:'Marry {target} before the town', cost:20 },
+       twenties:{ label:'Marry {target}', cost:40 },
+       postwar:{ label:'Have the wedding with {target}', cost:60 },
+       future:{ label:'Sign the pairing rite with {target}' },
+     }},
+    {id:'pt_child', label:'Try for a child with {target}', category:'Family', minAge:18, special:'try_child',
+     texts:[], effect:{},
+     eraOverrides:{
+       wildwest:{ label:'Hope for a child with {target}' },
+       twenties:{ label:'Start a family with {target}' },
+       postwar:{ label:'Try for a baby with {target}' },
+       modern:{ label:'Try for a child with {target}' },
+       future:{ label:'Apply for a child permit with {target}' },
+     }},
+    {id:'pt_break', label:'Break up with {target}', category:'Social', stages:['dating','engaged'], special:'break_up',
+     texts:[], effect:{},
+     eraOverrides:{ wildwest:{ label:'End the courtship with {target}' }, twenties:{ label:'Call it off with {target}' } }},
+    {id:'pt_divorce', label:'Divorce {target}', category:'Social', stages:['married'], special:'divorce',
+     texts:[], effect:{},
+     eraOverrides:{
+       wildwest:{ label:'Part ways with {target}' },
+       twenties:{ label:'Seek a divorce from {target}' },
+       postwar:{ label:'File for divorce from {target}' },
+     }},
+  ],
+  child:[
+    {id:'ch_time', label:'Spend time with {target}', category:'Family',
+     texts:["{name} spent a slow afternoon with {target}.","{name} and {target} made a mess and called it a game.","{target} fell asleep on {name} halfway through a story."],
+     effect:{closeness:[8,14], happiness:[4,8]}},
+    {id:'ch_teach', label:'Teach {target} something', category:'Family',
+     texts:["{name} showed {target} how to do a small thing, very seriously.","{target} repeated it back, almost right."],
+     effect:{closeness:[5,10], happiness:[2,5]}},
   ],
   teacher:[
     {id:'tc_help', label:'Ask {target} for extra help', category:'School', minAge:5, maxAge:18,
@@ -961,7 +1281,19 @@ const ROLE_ACTIONS = {
   coworker:[
     {id:'cw_lunch', label:'Grab lunch with {target}', category:'Work', minAge:16, cost:8,
      texts:["{name} and {target} vented about work over lunch.","{name} and {target} actually became real friends."],
-     effect:{closeness:[6,10], happiness:[3,5]}},
+     effect:{closeness:[6,10], happiness:[3,5]},
+     eraOverrides:{
+       wildwest:{ label:'Share a meal with {target}', texts:["{name} and {target} split a plate and the day's complaints.","{name} and {target} got along better than the work required."] },
+       twenties:{ label:'Take a break with {target}' },
+     }},
+    {id:'cw_court', label:'See {target} outside of work', category:'Social', minAge:16, special:'court_coworker',
+     texts:[], effect:{closeness:[4,8], happiness:[2,4]},
+     eraOverrides:{
+       wildwest:{ label:'Walk {target} home after the job' },
+       twenties:{ label:'Ask {target} to step out after work' },
+       postwar:{ label:'Ask {target} to the pictures' },
+       future:{ label:'Ping {target} off the clock' },
+     }},
   ],
 };
 
@@ -969,10 +1301,20 @@ const BRACKET_ACTIONS = {
   infant:[
     {id:'tummy_time', label:'Tummy time', category:'Play',
      texts:["{name} practiced holding their head up, very seriously.","{name} was not thrilled about tummy time but tolerated it."],
-     effect:{health:[2,4], happiness:[-1,2]}},
+     effect:{health:[2,4], happiness:[-1,2]},
+     // "Tummy time" is a late-20th-century parenting phrase. Earlier babies still lie on a blanket.
+     eraOverrides:{
+       wildwest:{ label:'Time on the quilt', texts:["{name} practiced holding their head up, very seriously.","{name} was not thrilled about lying on the quilt but tolerated it."] },
+       twenties:{ label:'Time on the blanket', texts:["{name} practiced holding their head up, very seriously.","{name} fussed on the blanket, then settled."] },
+       postwar:{ label:'Play on the blanket', texts:["{name} practiced holding their head up, very seriously.","{name} was not thrilled about the blanket but tolerated it."] },
+     }},
     {id:'mobile_watch', label:'Watch the mobile spin', category:'Play',
      texts:["{name} stared at the spinning mobile like it held the secrets of the universe.","{name} reached for the mobile and missed, every single time, delightedly."],
-     effect:{happiness:[3,5], smarts:[1,2]}},
+     effect:{happiness:[3,5], smarts:[1,2]},
+     eraOverrides:{
+       wildwest:{ label:'Watch the ribbon toy', texts:["{name} stared at the ribbon toy like it held the secrets of the universe.","{name} reached for the ribbon and missed, every single time, delightedly."] },
+       twenties:{ label:'Watch the crib toy', texts:["{name} stared at the little crib toy like it held the secrets of the universe.","{name} reached for it and missed, every single time, delightedly."] },
+     }},
     {id:'bath_splash', label:'Splash in the bath', category:'Play',
      texts:["{name} discovered splashing and refused to stop.","Bath time turned into a full soaking of the bathroom floor."],
      effect:{happiness:[3,6], health:[1,2]}},
@@ -1030,6 +1372,7 @@ const BRACKET_ACTIONS = {
      eraOverrides:{
        wildwest:{ label:'Take boxing lessons', texts:["{name} is getting quick with their fists.","{name} learned to take a hit without flinching."] },
        twenties:{ label:'Take boxing lessons', texts:["{name} is getting quick with their fists.","{name} learned to take a hit without flinching."] },
+       postwar:{ label:'Take boxing lessons', texts:["{name} is getting quick with their fists.","{name} learned to take a hit without flinching."] },
      }},
     {id:'chores', label:'Do chores for allowance', category:'Money', cap:6,
      texts:["{name} did every chore on the list.","{name} negotiated a slightly better allowance."],
@@ -1078,6 +1421,7 @@ const BRACKET_ACTIONS = {
      eraOverrides:{
        wildwest:{ label:'Train in boxing', texts:["{name} tested their nerve against a tough sparring partner.","{name} is getting seriously disciplined about training."] },
        twenties:{ label:'Train in boxing', texts:["{name} tested their nerve against a tough sparring partner.","{name} is getting seriously disciplined about training."] },
+       postwar:{ label:'Train in boxing', texts:["{name} tested their nerve against a tough sparring partner.","{name} is getting seriously disciplined about training."] },
      }},
     {id:'workout', label:'Hit the gym', category:'Health',
      texts:["{name} is noticeably stronger this year.","{name} actually stuck with a routine."],
@@ -1106,6 +1450,15 @@ const BRACKET_ACTIONS = {
        wildwest:{ label:'Take on extra paying work', texts:["{name}'s extra work actually turned a profit.","{name} put in long hours of extra work this year."] },
        twenties:{ label:'Pick up odd jobs', texts:["{name}'s odd jobs actually turned a profit.","{name} picked up extra work wherever it was offered."] },
        postwar:{ label:'Pick up extra work', texts:["{name}'s extra work actually turned a profit.","{name} put in extra hours after school and it paid."] },
+     }},
+    {id:'meet_someone', label:'Meet someone new', category:'Social', minAge:15, special:'meet_someone',
+     texts:[], effect:{},
+     eraOverrides:{
+       wildwest:{ label:'Look for company at the town social' },
+       twenties:{ label:'Go to a dance' },
+       postwar:{ label:'Go to a mixer' },
+       modern:{ label:'Put yourself out there' },
+       future:{ label:'Open a match on the mesh' },
      }},
     {id:'find_partner', label:'Ask someone out', category:'Social', special:'find_partner',
      texts:["{name} worked up the nerve and asked someone out."],
@@ -1176,6 +1529,22 @@ const BRACKET_ACTIONS = {
     {id:'creative_project', label:'Pursue a creative passion project', category:'Growth', minImagination:60,
      texts:["{name}'s imagination finally found a real outlet — and it actually earned some money.","{name} poured themselves into a passion project that turned out better than expected."],
      effect:{money:[40,110], happiness:[6,10]}},
+    {id:'meet_someone_a', label:'Meet someone new', category:'Social', special:'meet_someone',
+     texts:[], effect:{},
+     eraOverrides:{
+       wildwest:{ label:'Look for company at the town social' },
+       twenties:{ label:'Go to a dance' },
+       postwar:{ label:'Go to a mixer' },
+       modern:{ label:'Put yourself out there' },
+       future:{ label:'Open a match on the mesh' },
+     }},
+    {id:'find_partner_a', label:'Ask someone out', category:'Social', special:'find_partner',
+     texts:["{name} worked up the nerve and asked someone out."],
+     effect:{happiness:[5,9]},
+     eraOverrides:{
+       wildwest:{ label:'Pay a call on someone' },
+       twenties:{ label:'Ask someone to step out' },
+     }},
     {id:'deposit_savings', label:'Put money into savings', category:'Money', special:'deposit_savings', texts:[], effect:{}},
     {id:'withdraw_savings', label:'Withdraw from savings', category:'Money', special:'withdraw_savings', texts:[], effect:{}},
   ],
@@ -1203,6 +1572,22 @@ const BRACKET_ACTIONS = {
     {id:'rest', label:'Rest and relax', category:'Health',
      texts:["{name} took it easy and felt better for it.","A slow, quiet year — exactly what {name} needed."],
      effect:{health:[4,7], happiness:[2,4]}},
+    {id:'meet_someone_s', label:'Meet someone new', category:'Social', special:'meet_someone',
+     texts:[], effect:{},
+     eraOverrides:{
+       wildwest:{ label:'Look for company at the church social' },
+       twenties:{ label:'Go to a dance' },
+       postwar:{ label:'Go to a community mixer' },
+       modern:{ label:'Put yourself out there' },
+       future:{ label:'Open a match on the mesh' },
+     }},
+    {id:'find_partner_s', label:'Ask someone out', category:'Social', special:'find_partner',
+     texts:["{name} worked up the nerve and asked someone out."],
+     effect:{happiness:[4,8]},
+     eraOverrides:{
+       wildwest:{ label:'Pay a call on someone' },
+       twenties:{ label:'Ask someone to step out' },
+     }},
     {id:'deposit_savings', label:'Put money into savings', category:'Money', special:'deposit_savings', texts:[], effect:{}},
     {id:'withdraw_savings', label:'Withdraw from savings', category:'Money', special:'withdraw_savings', texts:[], effect:{}},
   ],
@@ -1246,7 +1631,7 @@ function worldEventPool(eraId, bracket){
     ], toddler:[
       {t:"{name} declared war on the dog's water bowl and lost.", e:{health:-6}},
       {t:"{name} decided the dog's water bowl was the single most fascinating object in the house.", e:{happiness:3}},
-      {t:"{name} had a full meltdown in the cereal aisle that the whole store will remember.", e:{happiness:-4}, minEraIndex:2},
+      {t:"{name} had a full meltdown in the cereal aisle that the whole store will remember.", e:{happiness:-4}, minEraIndex:3},
       {t:"{name} figured out how to open the cabinet everyone swore was toddler-proof.", e:{happiness:5}},
       {t:"{name} refused to nap on principle and regretted it deeply by dinnertime.", e:{happiness:-3}},
       {t:"{name} shared a toy without being asked, shocking every adult in the room.", e:{happiness:4}},
@@ -1338,7 +1723,11 @@ function worldEventPool(eraId, bracket){
         {t:"{name} got roped into fixing up the house, and it took three times longer than planned.", e:{money:-35, happiness:-4}},
       ],
     },
-    postwar:{ adult:[
+    postwar:{
+      toddler:[
+        {t:"{name} had a full meltdown in the five-and-dime that the whole store will remember.", e:{happiness:-4}},
+      ],
+      adult:[
       {t:"{name} put a down payment on a brand-new house out in the suburbs.", e:{money:-120, happiness:10}},
       {t:"{name} brought home the family's first television and the whole street came over to see it.", e:{happiness:6, money:-20}},
     ]},
@@ -1864,7 +2253,7 @@ const FAQ_ENTRIES = [
     a:"Every year past 60 carries a small, growing chance of death, and health below 25 adds further risk on top of that. Health hitting 0 always ends the life immediately, regardless of age. There's no way to see the exact odds in-game — health and age are the two levers that matter most.",
     tags:['die','dying','risk','health'] },
   { id:'next-gen', category:'Basics', q:"What happens when my character dies?",
-    a:"You'll be offered a choice between two of your children to continue as — each inherits a portion of your estate and one boosted stat. The new generation automatically starts in the next era in the sequence, so if you die in the Wild West, your child starts life in the Roaring Twenties. Whatever's left of your estate becomes the starting cash for whichever child you pick.",
+    a:"If you have living children, you continue as one of them — the ones you actually had, not a pair invented at the funeral. They inherit a portion of your estate and a trait blended from both parents. If you die childless, you can continue as a niece or nephew, adopt a child into the line, or start a new bloodline. The next generation begins in the next era, with a note explaining the jump in years.",
     tags:['children','heir','continue','inheritance'] },
   { id:'eras-order', category:'Basics', q:"Can I pick which era my next generation starts in?",
     a:"No — the timeline always advances to the next era in order (Wild West → Twenties → Postwar → Modern → Future). If you're already in the last era, later generations stay there. If you want to play a different era, start a brand-new bloodline instead of continuing the current one.",
@@ -1876,7 +2265,7 @@ const FAQ_ENTRIES = [
     a:"Actions in the School, Activities, and Growth categories (the ones tied to skill-building) can be repeated up to 5 times in a single year. Everything else — jobs, shopping, social actions — can only be taken once per year, since it represents a single meaningful choice rather than repeated practice.",
     tags:['limit','cap','repeat','actions per year'] },
   { id:'infant-actions', category:'Basics', q:"My character is a baby — why are there so few things to do?",
-    a:"Infants and toddlers get their own small set of age-appropriate actions (tummy time, exploring the backyard, and similar) plus whatever relationship actions apply. It's intentionally light — the real decision-making opens up once your character starts school.",
+    a:"Infants and toddlers get their own small set of age-appropriate actions (time on a quilt or blanket in earlier eras, tummy time later on, exploring the backyard, and similar) plus whatever relationship actions apply. It's intentionally light — the real decision-making opens up once your character starts school.",
     tags:['baby','toddler','infant'] },
 
   // --- Jobs & Careers ---
@@ -1947,7 +2336,7 @@ const FAQ_ENTRIES = [
     a:"Occasionally (about a 5% chance each year, once you have the right kind of relationship active), someone in your life — a partner, sibling, friend, boss — reacts to how things have been going, and you get four different ways to respond. Your choice moves that relationship's closeness and sometimes a stat, with real variance depending on which option you pick.",
     tags:['reaction','npc','a b c d','choices'] },
   { id:'marriage', category:'Relationships', q:"How does marriage work?",
-    a:"Once you're close enough with a partner, a \"marry\" action becomes available. Marrying boosts closeness and is noted permanently in your relationship history.",
+    a:"Meet someone, court them, and date. Once you're close enough, you can get engaged and then married — the wording changes with the era (a courtship in the 1870s, a dance in the 1920s, and so on). You can break up or divorce. Married couples, and committed partners in the modern eras, can try for a child. Children are real family members: they have names, show up in Relationships and on the Family tab, and age with you.",
     tags:['marry','wedding','spouse','partner'] },
 
   // --- Achievements & Legacy ---
@@ -2137,13 +2526,18 @@ function openMyStats(){
 /* ---------- character creation ---------- */
 function newCharacter(eraIndex, name, inherited){
   const era = ERAS[eraIndex];
+  const gender = (inherited && inherited.gender) || inferGenderFromName(name);
   const base = { health: randInt(55,85), happiness: randInt(50,80), smarts: randInt(35,70), looks: randInt(35,70), imagination: randInt(25,55), strength: randInt(35,70), agility: randInt(35,70) };
-  if(inherited && inherited.bonusStat) base[inherited.bonusStat] = clamp(base[inherited.bonusStat] + 15);
+  if(inherited && inherited.traits){
+    Object.keys(inherited.traits).forEach(k=>{ if(base[k] != null && inherited.traits[k] != null) base[k] = clamp(inherited.traits[k]); });
+  }
+  if(inherited && inherited.bonusStat) base[inherited.bonusStat] = clamp((base[inherited.bonusStat]||50) + 15);
   if(inherited && inherited.minusStat) base[inherited.minusStat] = clamp(base[inherited.minusStat] - 15);
   if(inherited && inherited.legacy) base.happiness = clamp(base.happiness + inherited.legacy.familyReputation);
   const startMoney = inherited && inherited.money != null ? inherited.money : randInt(...era.moneyRange);
   const surname = deriveSurname(name);
-  const fam = makeFamily(era.id, surname);
+  const birthYear = inherited && inherited.birthYear != null ? inherited.birthYear : (eraStartYear(era) + randInt(0, 4));
+  const fam = makeFamily(era.id, surname, name, inherited && inherited.household);
   const c = {
     name, eraIndex, age:0, stats:base, money:Math.round(startMoney), savings:0,
     job:null, salary:0, jobTenure:0, secondJob:null, secondSalary:0,
@@ -2156,11 +2550,20 @@ function newCharacter(eraIndex, name, inherited){
     pace: (typeof selectedPace !== 'undefined' ? selectedPace : 6), monthsIntoYear:0,
     favoriteDecade: (typeof selectedFavoriteDecade !== 'undefined' ? selectedFavoriteDecade : null),
     legacy: inherited && inherited.legacy ? inherited.legacy : null,
+    gender, birthYear, jr: !!(inherited && inherited.jr) || isJuniorName(name),
+    lineageNote: inherited && inherited.lineageNote ? inherited.lineageNote : null,
+    originBirthYear: inherited && inherited.originBirthYear != null ? inherited.originBirthYear : null,
+    heirKind: inherited && inherited.heirKind ? inherited.heirKind : null,
   };
-  fam.rels.forEach(r=>addRelationship(c, r.role, r.name, r.species?{species:r.species}:null));
+  fam.rels.forEach(r=>{
+    const extra = Object.assign({}, r);
+    delete extra.role; delete extra.name;
+    addRelationship(c, r.role, r.name, extra);
+  });
   if(c.legacy){
-    logEvent(c, `${firstName(c.name)} inherited ${c.legacy.inheritedTrait.toLowerCase()} from ${c.legacy.parentName}, along with $${c.legacy.inheritedEstate.toLocaleString()} and the family's reputation.`, 'good', true);
+    logEvent(c, `${personFirst(c)} inherited ${c.legacy.inheritedTrait.toLowerCase()} from ${c.legacy.parentName}, along with $${c.legacy.inheritedEstate.toLocaleString()} and the family's reputation.`, 'good', true);
   }
+  if(c.lineageNote) logEvent(c, c.lineageNote, '', true);
   return c;
 }
 
@@ -2187,7 +2590,10 @@ function applyEffectSpec(c, spec, rel){
 }
 
 function logEvent(c, text, cls, milestone, legendary){
-  c.events.unshift({ text, cls: milestone ? 'milestone' : (cls||''), tag:`Age ${c.age}`, legendary: !!legendary });
+  if(!text) return;
+  const tag = `Age ${c.age}`;
+  if((c.events||[]).some(e => e.text === text && e.tag === tag)) return;
+  c.events.unshift({ text, cls: milestone ? 'milestone' : (cls||''), tag, legendary: !!legendary });
 }
 
 function eventClassFromDeltas(d){
@@ -2352,8 +2758,9 @@ function recordSkillPractice(c, actionId){
 // practice reps rather than the action label.
 const MARTIAL_ARTS_BELTS_ERA = {
   wildwest: ['Green Hand','Scrapper','Brawler','Tough Customer','Local Toughest','Regional Contender','Circuit Fighter','Champion Boxer'],
-  // Colored-belt karate schools are a postwar American habit. The Twenties fought in boxing clubs.
+  // Colored-belt karate schools are a later American habit. Through the 1950s the honest version is boxing.
   twenties: ['Novice','Sparring Partner','Club Fighter','Local Contender','City Contender','Regional Contender','Title Contender','Champion'],
+  postwar: ['Novice','Sparring Partner','Club Fighter','Local Contender','City Contender','Regional Contender','Title Contender','Champion'],
 };
 function skillsHtml(c){
   if(!c.skills) return '';
@@ -2367,7 +2774,7 @@ function skillsHtml(c){
   }
   if(c.skills.martialArts > 0){
     const belts = MARTIAL_ARTS_BELTS_ERA[eraId] || MARTIAL_ARTS_BELTS;
-    const label = (eraId === 'wildwest' || eraId === 'twenties') ? 'Boxing' : 'Martial Arts';
+    const label = (eraId === 'wildwest' || eraId === 'twenties' || eraId === 'postwar') ? 'Boxing' : 'Martial Arts';
     rows.push(`<div>${label}: <strong>${skillTier(belts, c.skills.martialArts, 3)}</strong></div>`);
   }
   if(c.skills.academic > 0) rows.push(`<div>Academic Track: <strong>${skillTier(ACADEMIC_TIERS, c.skills.academic, 4)}</strong></div>`);
@@ -2376,102 +2783,349 @@ function skillsHtml(c){
   return `<div class="skills-box divider"><h4>Skills</h4>${rows.join('')}</div>`;
 }
 
+/* ---------- in-game modals (no browser prompt/alert/confirm) ---------- */
+let choiceDismiss = null;
+function openChoiceModal(opts){
+  const overlay = document.getElementById('choice-overlay');
+  if(!overlay) return;
+  const choices = opts.choices || [];
+  choiceDismiss = opts.onDismiss || null;
+  overlay.innerHTML = `
+    <div class="story-panel">
+      <h2 style="margin-top:0;">${escapeHtml(opts.title || 'Choose')}</h2>
+      ${opts.body ? `<p class="story-prompt">${escapeHtml(opts.body)}</p>` : ''}
+      ${opts.extraHtml || ''}
+      <div class="story-choices">
+        ${choices.map((ch, idx)=>`<button class="${ch.primary ? 'btn-primary' : 'btn-secondary'} story-choice-btn" data-idx="${idx}" ${ch.disabled ? 'disabled' : ''}>${escapeHtml(ch.label)}</button>`).join('')}
+      </div>
+    </div>`;
+  overlay.style.display = 'flex';
+  overlay.querySelectorAll('.story-choice-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      const ch = choices[parseInt(btn.dataset.idx, 10)];
+      if(!ch || ch.disabled) return;
+      const extra = opts.readExtra ? opts.readExtra() : null;
+      closeChoiceModal(false);
+      if(ch.onClick) ch.onClick(extra);
+    };
+  });
+}
+function closeChoiceModal(runDismiss){
+  const overlay = document.getElementById('choice-overlay');
+  if(overlay){ overlay.style.display = 'none'; overlay.innerHTML = ''; }
+  const dismiss = choiceDismiss;
+  choiceDismiss = null;
+  if(runDismiss && dismiss) dismiss();
+}
+function openConfirmModal(message, onYes){
+  openChoiceModal({
+    title:'Are you sure?',
+    body:message,
+    choices:[
+      { label:'Yes, continue', primary:true, onClick:onYes },
+      { label:'Cancel', onClick:()=>{} },
+    ],
+  });
+}
+function openNoticeModal(message){
+  openChoiceModal({
+    title:'Heads up',
+    body:message,
+    choices:[{ label:'OK', primary:true, onClick:()=>{} }],
+  });
+}
+function openAmountModal(opts){
+  const suggested = Math.min(opts.max, Math.max(0, opts.suggested||0));
+  openChoiceModal({
+    title:opts.title,
+    body:opts.body,
+    extraHtml:`<label for="amount-input">${escapeHtml(opts.fieldLabel || 'Amount')}</label><input type="text" id="amount-input" inputmode="numeric" value="${suggested}">`,
+    readExtra:()=>{
+      const el = document.getElementById('amount-input');
+      return el ? el.value : '';
+    },
+    onDismiss:()=>{ if(opts.onCancel) opts.onCancel(); },
+    choices:[
+      { label:'Confirm', primary:true, onClick:(raw)=>{
+        const amount = Math.min(opts.max, Math.max(0, Math.floor(Number(String(raw).replace(/[^0-9.]/g, '')))));
+        if(!amount){ if(opts.onCancel) opts.onCancel(); return; }
+        opts.onConfirm(amount);
+      }},
+      { label: opts.maxLabel || 'Use the full amount', onClick:()=> opts.onConfirm(opts.max) },
+      { label:'Never mind', onClick:()=>{ if(opts.onCancel) opts.onCancel(); } },
+    ],
+  });
+}
+
+/* ---------- romance, marriage, children ---------- */
+function partnerStage(rel){
+  if(!rel) return null;
+  if(rel.stage) return rel.stage;
+  if(rel.married) return 'married';
+  if(rel.role === 'partner') return 'dating';
+  return null;
+}
+function hasOpenRomance(c){
+  return (c.relationships||[]).some(r => r.active && !r.deceased && (r.role === 'interest' || (r.role === 'partner' && partnerStage(r) !== 'ex')));
+}
+function currentSpouse(c){
+  return (c.relationships||[]).find(r => r.active && !r.deceased && r.role === 'partner' && (r.married || partnerStage(r) === 'married')) || null;
+}
+function livingChildren(c){
+  return (c.relationships||[]).filter(r => r.role === 'child' && r.active && !r.deceased);
+}
+function canTryForChild(c, rel){
+  if(!rel || c.age < 18 || c.age > 52) return false;
+  const stage = partnerStage(rel);
+  const eraId = ERAS[c.eraIndex].id;
+  const modern = eraId === 'modern' || eraId === 'future';
+  if(stage === 'married' || rel.married) return true;
+  if(modern && (stage === 'dating' || stage === 'engaged') && rel.closeness >= 60) return true;
+  return false;
+}
+function romancePerson(c, gender){
+  const era = ERAS[c.eraIndex];
+  const g = gender || (Math.random() < 0.5 ? 'woman' : 'man');
+  const picked = firstNameForEraGender(era.id, g, takenFirstNames(c));
+  const surname = pick(LAST_NAMES.filter(n => n !== c.surname)) || pick(LAST_NAMES);
+  return {
+    name: fullNameFromPick(picked, surname),
+    gender: g,
+    jr: picked.jr,
+    age: Math.max(16, Math.min(70, (c.age||18) + randInt(-4, 5))),
+    traits: randomTraits(),
+    closeness: randInt(46, 64),
+  };
+}
+function addRomanceInterest(c){
+  const person = romancePerson(c);
+  return addRelationship(c, 'interest', person.name, {
+    gender:person.gender, jr:person.jr, age:person.age, traits:person.traits,
+    closeness:person.closeness, stage:'met',
+  });
+}
+function beginDating(c, rel){
+  rel.role = 'partner';
+  rel.stage = 'dating';
+  rel.married = false;
+  if(!rel.traits) rel.traits = randomTraits();
+  if(rel.age == null) rel.age = Math.max(16, c.age + randInt(-3, 4));
+  const eraId = ERAS[c.eraIndex].id;
+  const line = eraId === 'wildwest'
+    ? `${personFirst(c)} began a proper courtship with ${displayName(rel)}.`
+    : eraId === 'twenties'
+      ? `${personFirst(c)} and ${displayName(rel)} started stepping out.`
+      : `${personFirst(c)} started seeing ${displayName(rel)}.`;
+  logEvent(c, line, 'good', true);
+}
+function fertilityChance(age){
+  if(age < 18 || age > 52) return 0;
+  if(age <= 38) return 0.72;
+  if(age <= 45) return 0.4;
+  return 0.12;
+}
+function birthChild(c, partner){
+  const gender = Math.random() < 0.5 ? 'woman' : 'man';
+  const picked = firstNameForEraGender(ERAS[c.eraIndex].id, gender, takenFirstNames(c));
+  const surname = c.surname || deriveSurname(c.name);
+  const name = fullNameFromPick(picked, surname);
+  const birthYear = (c.birthYear != null ? c.birthYear : eraStartYear(ERAS[c.eraIndex])) + c.age;
+  const traits = inheritTraits(c.stats, partner.traits || randomTraits());
+  const child = addRelationship(c, 'child', name, {
+    gender, jr:picked.jr, age:0, birthYear, traits, stage:'child',
+    otherParentName: partner.name,
+    otherParentGender: partner.gender || inferGenderFromName(partner.name),
+    otherParentAgeAtBirth: partner.age != null ? partner.age : c.age,
+    parentAgeAtBirth: c.age,
+    bornInMarriage: !!(partner.married || partnerStage(partner) === 'married'),
+    closeness: randInt(70, 90),
+  });
+  const jrBit = picked.jr ? ' They share a name, so the baby is called Jr.' : '';
+  logEvent(c, `${personFirst(c)} and ${displayName(partner)} welcome ${displayName(child)}, born ${birthYear}, when ${personFirst(c)} was ${c.age}.${jrBit}`, 'good', true);
+  return child;
+}
+function endRomance(c, rel, divorced){
+  const name = displayName(rel);
+  rel.married = false;
+  rel.stage = 'ex';
+  rel.role = 'ex';
+  rel.closeness = clamp(rel.closeness - randInt(15, 30));
+  if(divorced){
+    const eraId = ERAS[c.eraIndex].id;
+    const line = eraId === 'wildwest'
+      ? `${personFirst(c)} and ${name} parted ways. The town will talk, and the children — if any — stay in the family.`
+      : `${personFirst(c)} and ${name} divorced. Any children stay in the family either way.`;
+    logEvent(c, line, 'bad', true);
+  } else {
+    logEvent(c, `${personFirst(c)} and ${name} broke things off.`, '', true);
+  }
+}
+
 /* ---------- special action handlers ---------- */
 function handleSpecial(c, special, action){
   const era = ERAS[c.eraIndex];
   if(special === 'make_friend' && !relByRole(c,'bestfriend')){
-    const name = firstNameForEra(era.id)+' '+pick(LAST_NAMES);
-    addRelationship(c, 'bestfriend', name);
-    logEvent(c, `${firstName(c.name)} became close friends with ${firstName(name)}.`, 'good');
-  } else if(special === 'find_partner' && !relByRole(c,'partner')){
-    const name = firstNameForEra(era.id)+' '+pick(LAST_NAMES);
-    addRelationship(c, 'partner', name);
-    logEvent(c, `${firstName(c.name)} started seeing ${firstName(name)}.`, 'good');
+    const gender = Math.random() < 0.5 ? 'woman' : 'man';
+    const picked = firstNameForEraGender(era.id, gender, takenFirstNames(c));
+    const name = fullNameFromPick(picked, pick(LAST_NAMES));
+    addRelationship(c, 'bestfriend', name, { gender, jr:picked.jr, age: Math.max(0, c.age + randInt(-1, 2)) });
+    logEvent(c, `${personFirst(c)} became close friends with ${firstName(name)}.`, 'good');
+  } else if(special === 'meet_someone' && !hasOpenRomance(c)){
+    const rel = addRomanceInterest(c);
+    const where = era.id === 'wildwest' ? 'at the social' : era.id === 'twenties' ? 'at a dance' : era.id === 'future' ? 'on the mesh' : 'around town';
+    logEvent(c, `${personFirst(c)} met ${displayName(rel)} ${where}.`, 'good');
+  } else if(special === 'find_partner' && !hasOpenRomance(c)){
+    const person = romancePerson(c);
+    const rel = addRelationship(c, 'partner', person.name, {
+      gender:person.gender, jr:person.jr, age:person.age, traits:person.traits,
+      closeness:person.closeness, stage:'dating', married:false,
+    });
+    beginDating(c, rel);
+  } else if(special === 'start_courting' && action && action.rel && action.rel.role === 'interest'){
+    beginDating(c, action.rel);
+  } else if(special === 'dismiss_interest' && action && action.rel){
+    action.rel.active = false;
+    logEvent(c, `${personFirst(c)} let the idea of ${displayName(action.rel)} go.`, '');
+  } else if(special === 'court_coworker' && action && action.rel){
+    const rel = action.rel;
+    if(!hasOpenRomance(c) && rel.closeness >= 58 && c.age >= 16){
+      if(!rel.gender) rel.gender = inferGenderFromName(rel.name);
+      if(!rel.traits) rel.traits = randomTraits();
+      beginDating(c, rel);
+    } else if(hasOpenRomance(c)){
+      logEvent(c, `${personFirst(c)} and ${displayName(rel)} got along outside of work, and left it at friendship.`, '');
+    } else {
+      logEvent(c, `${personFirst(c)} and ${displayName(rel)} spent time together away from the job. Not quite a courtship — not yet.`, '');
+    }
+  } else if(special === 'engage' && action && action.rel && partnerStage(action.rel) === 'dating'){
+    action.rel.stage = 'engaged';
+    action.rel.closeness = clamp(action.rel.closeness + 10);
+    const verb = era.id === 'wildwest' ? 'asked for their hand, and' : 'proposed, and';
+    logEvent(c, `${personFirst(c)} ${verb} ${displayName(action.rel)} said yes.`, 'good', true);
+  } else if(special === 'marry' && action && action.rel && partnerStage(action.rel) === 'engaged' && !action.rel.married){
+    action.rel.married = true;
+    action.rel.stage = 'married';
+    action.rel.closeness = clamp(action.rel.closeness + 12);
+    const line = era.id === 'wildwest'
+      ? `${personFirst(c)} and ${displayName(action.rel)} were married before the town.`
+      : `${personFirst(c)} and ${displayName(action.rel)} got married.`;
+    logEvent(c, line, 'good', true);
+  } else if(special === 'break_up' && action && action.rel && action.rel.role === 'partner' && !action.rel.married){
+    endRomance(c, action.rel, false);
+  } else if(special === 'divorce' && action && action.rel && (action.rel.married || partnerStage(action.rel) === 'married')){
+    endRomance(c, action.rel, true);
+  } else if(special === 'try_child' && action && action.rel && canTryForChild(c, action.rel)){
+    if(Math.random() < fertilityChance(c.age)){
+      birthChild(c, action.rel);
+    } else {
+      logEvent(c, `${personFirst(c)} and ${displayName(action.rel)} hoped for a child this year. Not yet.`, '');
+    }
   } else if(special === 'teen_job' && !c.job){
     const job = bestQualifyingTeenJob(c, era.id);
     c.job = job.title; c.salary = randInt(8,25);
     addRelationship(c, 'boss', pick(BOSS_NAMES));
-    logEvent(c, `${firstName(c.name)} got a part-time job as a ${job.title}.`, 'good');
+    logEvent(c, `${personFirst(c)} got a part-time job as ${withArticle(job.title)}.`, 'good');
   } else if(special === 'second_job' && c.job && !c.secondJob){
     const title = anyJobTitle(era.id);
     c.secondJob = title;
     c.secondSalary = Math.round(randInt(...era.moneyRange) * 0.35 + 10);
-    logEvent(c, `${firstName(c.name)} took on a second job as a ${title}, on top of everything else.`, '');
+    logEvent(c, `${personFirst(c)} took on a second job as ${withArticle(title)}, on top of everything else.`, '');
   } else if(special === 'enroll_degree'){
     const options = (DEGREE_TYPES[era.id]||[]).filter(d => c.age >= d.minAge && !hasDegree(c,d.id) && !degreeOnCooldown(c,d.id) && !c.enrolled);
     if(!options.length){
-      logEvent(c, `${firstName(c.name)} looked into training options but nothing new was available right now.`, '');
-    } else {
-      const listText = options.map((d,i)=>`${i+1}. ${d.label} — ${d.years} yr, $${d.cost}`).join('\n');
-      const input = prompt(`Choose training to pursue (type the number):\n${listText}`, '1');
-      const idx = parseInt(input, 10) - 1;
-      const choice = options[idx];
-      if(!choice){
-        logEvent(c, `${firstName(c.name)} thought about pursuing training but didn't commit to anything.`, '');
-      } else if(c.money < choice.cost){
-        logEvent(c, `${firstName(c.name)} wanted to enroll in ${choice.label.toLowerCase()} but couldn't afford the $${choice.cost} cost.`, '');
-      } else {
+      logEvent(c, `${personFirst(c)} looked into training options but nothing new was available right now.`, '');
+    } else if(ffActive){
+      const choice = options[0];
+      if(c.money >= choice.cost){
         c.money -= choice.cost;
         c.enrolled = { id: choice.id, yearsLeft: choice.years, yearsTotal: choice.years };
-        c.job = null; c.secondJob = null; c.secondSalary = 0; // full-time training, same as the sports-college branch
-        logEvent(c, `${firstName(c.name)} enrolled in ${choice.label.toLowerCase()} — ${choice.years} years of hard work ahead.`, 'good');
+        c.job = null; c.secondJob = null; c.secondSalary = 0;
+        logEvent(c, `${personFirst(c)} enrolled in ${choice.label.toLowerCase()} — ${choice.years} years of hard work ahead.`, 'good');
       }
+    } else {
+      openChoiceModal({
+        title:'Choose training',
+        body:`${personFirst(c)} can pursue training. Pick a program, or leave it for later.`,
+        onDismiss:()=>{ logEvent(c, `${personFirst(c)} thought about pursuing training but didn't commit to anything.`, ''); renderGame(); },
+        choices: options.map(choice=>({
+          label:`${choice.label} — ${choice.years} yr, $${choice.cost}`,
+          primary:true,
+          disabled: c.money < choice.cost,
+          onClick:()=>{
+            if(c.money < choice.cost){
+              logEvent(c, `${personFirst(c)} wanted to enroll in ${choice.label.toLowerCase()} but couldn't afford the $${choice.cost} cost.`, '');
+            } else {
+              c.money -= choice.cost;
+              c.enrolled = { id: choice.id, yearsLeft: choice.years, yearsTotal: choice.years };
+              c.job = null; c.secondJob = null; c.secondSalary = 0;
+              logEvent(c, `${personFirst(c)} enrolled in ${choice.label.toLowerCase()} — ${choice.years} years of hard work ahead.`, 'good');
+            }
+            renderGame();
+          },
+        })).concat([{
+          label:'Not now',
+          onClick:()=>{ logEvent(c, `${personFirst(c)} thought about pursuing training but didn't commit to anything.`, ''); renderGame(); },
+        }]),
+      });
     }
   } else if(special === 'switch_job'){
     const best = bestQualifyingJob(c, era.id);
     const currentRank = JOB_TIER_RANK[c.jobTier || 'fallback'];
     if(!best || JOB_TIER_RANK[best.tier] <= currentRank){
-      logEvent(c, `${firstName(c.name)} looked around but nothing better turned up this year.`, '');
+      logEvent(c, `${personFirst(c)} looked around but nothing better turned up this year.`, '');
     } else {
       const oldTitle = c.job;
-      c.job = best.title;
-      c.jobTier = best.tier;
-      c.salary = Math.round(randInt(...era.moneyRange) * JOB_TIER_PAY_MULT[best.tier] + 20);
-      c.jobTenure = 0;
-      // New job, new employer — the old boss/coworker are left behind.
-      relsByRole(c,'boss').forEach(r => r.active = false);
-      relsByRole(c,'coworker').forEach(r => r.active = false);
-      addRelationship(c, 'boss', pick(BOSS_NAMES));
-      addRelationship(c, 'coworker', firstNameForEra(era.id)+' '+pick(LAST_NAMES));
-      logEvent(c, `${firstName(c.name)} left the ${oldTitle} job behind and landed a real step up as a ${best.title}.`, 'good', true);
+      assignSpecificJob(c, best);
+      logEvent(c, `${personFirst(c)} left the ${oldTitle} job behind and landed a real step up as ${withArticle(best.title)}.`, 'good', true);
     }
   } else if(special === 'quit_second_job' && c.secondJob){
-    logEvent(c, `${firstName(c.name)} quit the second job as a ${c.secondJob} — one less thing to juggle.`, '');
+    logEvent(c, `${personFirst(c)} quit the second job as ${withArticle(c.secondJob)} — one less thing to juggle.`, '');
     c.secondJob = null; c.secondSalary = 0;
   } else if(special === 'deposit_savings'){
     const maxAmt = Math.floor(c.money);
     if(maxAmt < 1){
-      logEvent(c, `${firstName(c.name)} didn't have any spare cash to put away this year.`, '');
+      logEvent(c, `${personFirst(c)} didn't have any spare cash to put away this year.`, '');
+    } else if(ffActive){
+      const amount = Math.floor(maxAmt * 0.5);
+      if(amount > 0){ c.money -= amount; c.savings = (c.savings||0) + amount; }
     } else {
-      // Player picks the amount now instead of a fixed 50% — clamped to
-      // what's actually on hand so this can never go negative.
-      const input = prompt(`How much would you like to move into savings? (You have $${maxAmt.toLocaleString()} on hand)`, String(Math.floor(maxAmt * 0.5)));
-      const amount = Math.min(maxAmt, Math.max(0, Math.floor(Number(input))));
-      if(input === null || !amount || isNaN(amount)){
-        logEvent(c, `${firstName(c.name)} thought about saving some money but didn't get around to it.`, '');
-      } else {
-        c.money -= amount; c.savings = (c.savings||0) + amount;
-        logEvent(c, `${firstName(c.name)} tucked $${amount.toLocaleString()} away into savings.`, 'good');
-      }
+      openAmountModal({
+        title:'Move money into savings',
+        body:`You have $${maxAmt.toLocaleString()} on hand.`,
+        fieldLabel:'Amount to save',
+        max:maxAmt,
+        suggested:Math.floor(maxAmt * 0.5),
+        maxLabel:'Save all of it',
+        onCancel:()=>{ logEvent(c, `${personFirst(c)} thought about saving some money but didn't get around to it.`, ''); renderGame(); },
+        onConfirm:(amount)=>{
+          c.money -= amount; c.savings = (c.savings||0) + amount;
+          logEvent(c, `${personFirst(c)} tucked $${amount.toLocaleString()} away into savings.`, 'good');
+          renderGame();
+        },
+      });
     }
   } else if(special === 'withdraw_savings'){
     const maxAmt = Math.floor(c.savings || 0);
     if(maxAmt <= 0){
-      logEvent(c, `${firstName(c.name)} checked their savings — there wasn't anything there yet.`, '');
+      logEvent(c, `${personFirst(c)} checked their savings — there wasn't anything there yet.`, '');
+    } else if(ffActive){
+      // Fast-forward leaves savings alone.
     } else {
-      const input = prompt(`How much would you like to withdraw from savings? (You have $${maxAmt.toLocaleString()} saved)`, String(maxAmt));
-      const amount = Math.min(maxAmt, Math.max(0, Math.floor(Number(input))));
-      if(input === null || !amount || isNaN(amount)){
-        logEvent(c, `${firstName(c.name)} decided to leave their savings alone for now.`, '');
-      } else {
-        c.savings -= amount; c.money += amount;
-        logEvent(c, `${firstName(c.name)} pulled $${amount.toLocaleString()} out of savings.`, '');
-      }
+      openAmountModal({
+        title:'Withdraw from savings',
+        body:`You have $${maxAmt.toLocaleString()} saved.`,
+        fieldLabel:'Amount to withdraw',
+        max:maxAmt,
+        suggested:maxAmt,
+        maxLabel:'Withdraw all of it',
+        onCancel:()=>{ logEvent(c, `${personFirst(c)} decided to leave their savings alone for now.`, ''); renderGame(); },
+        onConfirm:(amount)=>{
+          c.savings -= amount; c.money += amount;
+          logEvent(c, `${personFirst(c)} pulled $${amount.toLocaleString()} out of savings.`, '');
+          renderGame();
+        },
+      });
     }
-  } else if(special === 'marry' && action && action.rel && !action.rel.married){
-    action.rel.married = true;
-    action.rel.closeness = clamp(action.rel.closeness + 15);
-    logEvent(c, `${firstName(c.name)} and ${firstName(action.rel.name)} got married!`, 'good', true);
   } else if(special === 'invest'){
     const stake = (action && action.cost) || 0;
     const outcome = investOutcome();
@@ -2510,21 +3164,27 @@ function buildActionMenu(c){
   const era = ERAS[c.eraIndex];
   const actions = [];
 
-  c.relationships.filter(r=>r.active).forEach(rel=>{
+  c.relationships.filter(r=>r.active && !r.deceased).forEach(rel=>{
     const defs = ROLE_ACTIONS[rel.role] || [];
     defs.forEach(def=>{
       if(!isEraEligible(def, c.eraIndex)) return;
       if(def.minAge && c.age < def.minAge) return;
       if(def.maxAge && c.age > def.maxAge) return;
-      if(def.special === 'marry' && rel.married) return;
-      actions.push({ def, rel, key: def.id+'_'+rel.id,
-        label: fill(def.label, c, rel), category: def.category, cost: def.cost||0 });
+      if(def.minCloseness && rel.closeness < def.minCloseness) return;
+      const stage = partnerStage(rel);
+      if(def.stages && !def.stages.includes(stage) && !(def.stages.includes('married') && rel.married)) return;
+      if(def.special === 'marry' && (rel.married || stage !== 'engaged')) return;
+      if(def.special === 'try_child' && !canTryForChild(c, rel)) return;
+      if(def.special === 'divorce' && !(rel.married || stage === 'married')) return;
+      const vdef = eraVariant(def, ERAS[c.eraIndex].id);
+      actions.push({ def:vdef, rel, key: def.id+'_'+rel.id,
+        label: fill(vdef.label, c, rel), category: vdef.category, cost: vdef.cost||0 });
     });
   });
 
   (BRACKET_ACTIONS[bracket]||[]).forEach(def=>{
     if(!isEraEligible(def, c.eraIndex)) return;
-    if(def.special === 'find_partner' && relByRole(c,'partner')) return;
+    if((def.special === 'find_partner' || def.special === 'meet_someone') && hasOpenRomance(c)) return;
     if(def.special === 'make_friend' && relByRole(c,'bestfriend')) return;
     if(def.special === 'teen_job' && c.job) return;
     if(def.special === 'second_job' && (!c.job || c.secondJob)) return;
@@ -2665,7 +3325,11 @@ function applyMilestones(c){
   if(c.age === 5){
     logEvent(c, `${firstName(c.name)} started school.`, '', true);
     if(!relByRole(c,'teacher')) addRelationship(c, 'teacher', pick(TEACHER_NAMES));
-    if(!relByRole(c,'bestfriend')) addRelationship(c, 'bestfriend', firstNameForEra(era.id)+' '+pick(LAST_NAMES));
+    if(!relByRole(c,'bestfriend')){
+      const gender = Math.random() < 0.5 ? 'woman' : 'man';
+      const picked = firstNameForEraGender(era.id, gender, takenFirstNames(c));
+      addRelationship(c, 'bestfriend', fullNameFromPick(picked, pick(LAST_NAMES)), { gender, jr:picked.jr, age:c.age });
+    }
   }
   if(c.age === 18){
     if(!ffActive) trackMilestone('adulthood_reached');
@@ -2678,13 +3342,10 @@ function applyMilestones(c){
         : `${firstName(c.name)} became an adult and headed off to compete in college athletics.`;
       logEvent(c, msg, '', true);
     } else if(c.enrolled){
-      logEvent(c, `${firstName(c.name)} became an adult, already deep into their training — the job hunt can wait.`, '', true);
+      logEvent(c, `${personFirst(c)} became an adult, already deep into their training — the job hunt can wait.`, '', true);
     } else {
-      const { title, tier } = assignStandardJob(c);
-      const msg = tier === 'desirable'
-        ? `${firstName(c.name)}'s hard work opened doors — they became an adult and landed a competitive job as a ${title}.`
-        : `${firstName(c.name)} became an adult and took a job as a ${title}.`;
-      logEvent(c, msg, '', true);
+      logEvent(c, `${personFirst(c)} became an adult.`, '', true);
+      queueAdultJobOffer(c, `${personFirst(c)} is 18 and can choose a job. Skip if you'd rather take whatever is open.`);
     }
   }
   // College athletics either turns pro (advanceSportsStage handles the pay
@@ -2694,15 +3355,15 @@ function applyMilestones(c){
   if(c.age === 22 && c.sportsStage === 'college'){
     advanceSportsStage(c);
     if(c.sportsStage !== 'pro'){
-      const { title } = assignStandardJob(c);
       const msg = era.id === 'wildwest'
-        ? `${firstName(c.name)}'s run on the regional circuit wound down without a champion's purse — they took a job as a ${title} instead.`
-        : `${firstName(c.name)}'s college athletic career wound down without a pro contract — they took a job as a ${title} instead.`;
+        ? `${personFirst(c)}'s run on the regional circuit wound down without a champion's purse.`
+        : `${personFirst(c)}'s college athletic career wound down without a pro contract.`;
       logEvent(c, msg, '', true);
+      queueAdultJobOffer(c, `${msg} Time to pick a job, or skip and take the best offer.`);
     }
   }
   if(c.age === 65 && c.job){
-    logEvent(c, `${firstName(c.name)} retired after years as a ${c.job}.`, '', true);
+    logEvent(c, `${personFirst(c)} retired after years as ${withArticle(c.job)}.`, '', true);
     c.lastJob = c.job;
     c.job = null;
     if(c.sportsStage === 'pro') c.sportsStage = null;
@@ -2755,7 +3416,27 @@ function partialAdvance(c, months){
   renderGame();
 }
 
+function ageHousehold(c){
+  (c.relationships||[]).forEach(r=>{
+    if(r.age == null || r.deceased) return;
+    r.age += 1;
+    if(r.role === 'child' && r.active){
+      if(r.age === 1) logEvent(c, `${displayName(r)} took their first steps.`, '', true);
+      if(r.age === 5) logEvent(c, `${displayName(r)} started school.`, '', true);
+    }
+    const elder = r.role === 'mother' || r.role === 'father' || r.role === 'partner' || r.role === 'sibling' || r.role === 'ex';
+    if(elder && r.active && r.age >= 72){
+      const chance = Math.min(0.55, (r.age - 72) * 0.045 + 0.03);
+      if(Math.random() < chance){
+        r.deceased = true;
+        r.active = false;
+        logEvent(c, `${displayName(r)} passed away at ${r.age}.`, 'bad', true);
+      }
+    }
+  });
+}
 function completeYear(c){
+  c._ffJobOffered = false;
   if(c.job && c.age >= 18){
     applyJobRaise(c);
     c.money += c.salary;
@@ -2773,6 +3454,7 @@ function completeYear(c){
 
   // relationship decay if neglected — mild, keeps the system meaningful
   c.relationships.filter(r=>r.active).forEach(r=>{ r.closeness = clamp(r.closeness - randInt(1,3)); });
+  ageHousehold(c);
 
   const bracket = ageBracket(c.age);
 
@@ -2830,7 +3512,8 @@ function finishYear(c){
   applyMilestones(c);
   c.actionUsage = {};
   c.categoryUsage = {};
-  if(deathCheck(c)){ killCharacter(c); return; }
+  if(deathCheck(c)){ c.pendingJobOffer = null; killCharacter(c); return; }
+  maybeOpenJobOffer(c);
   cloudAutosave(); // one save per completed year — plenty often, not a network call per click
   renderGame();
 }
@@ -2842,9 +3525,9 @@ function finishYear(c){
    year. This keeps a fast-forwarded character consistent with everything
    else in the game (same job assignment, same milestones, same skill
    tiers) instead of needing a second, hand-authored way to generate stats. */
-// enroll_degree/deposit_savings/withdraw_savings all use a blocking prompt()
-// for player input — must never be auto-picked during a silent fast-forward.
-const AUTOPILOT_EXCLUDE_SPECIALS = new Set(['marry','find_partner','enroll_degree','second_job','quit_second_job','deposit_savings','withdraw_savings']);
+// Training, savings, and romance need a player in front of the screen.
+// Fast-forward must never open a modal or invent a spouse and children.
+const AUTOPILOT_EXCLUDE_SPECIALS = new Set(['marry','engage','find_partner','meet_someone','start_courting','break_up','divorce','try_child','court_coworker','dismiss_interest','enroll_degree','second_job','quit_second_job','deposit_savings','withdraw_savings']);
 function autopilotActionPool(c){
   return buildActionMenu(c).filter(a => !a.shopItem && !a.financeItem &&
     !(a.def && a.def.special && AUTOPILOT_EXCLUDE_SPECIALS.has(a.def.special)));
@@ -2860,6 +3543,7 @@ function sampleWithoutReplacement(arr, n){
 // and minus the death roll — a backstory year is guaranteed survivable, so
 // the player is always handed a living character to actually take over.
 function silentCompleteYear(c){
+  c._ffJobOffered = false;
   if(c.job && c.age >= 18){ applyJobRaise(c); c.money += c.salary; }
   if(c.secondJob && c.age >= 18){ c.money += c.secondSalary; secondJobPenalty(c); }
   if(c.age > 60) c.stats.health = clamp(c.stats.health - randInt(1,4));
@@ -2869,6 +3553,7 @@ function silentCompleteYear(c){
   processLoans(c);
   applyFavoriteDecadeBonus(c);
   c.relationships.filter(r=>r.active).forEach(r=>{ r.closeness = clamp(r.closeness - randInt(1,3)); });
+  ageHousehold(c);
   runWorldEventAndLegendary(c, ageBracket(c.age));
   applyMilestones(c);
   c.actionUsage = {};
@@ -2897,6 +3582,11 @@ function killCharacter(c){
     gen:c.generation, name:c.name, era:ERAS[c.eraIndex].name, eraId:ERAS[c.eraIndex].id,
     age:c.age, money:c.money, savings:c.savings||0, debt:outstandingDebt(c), peakStat: topStat(c), causeOfDeath:c.causeOfDeath, highlight: topHighlightText(c),
     job: c.job || c.lastJob || null,
+    parentLine: parentLine(c),
+    spouseLine: spouseLine(c),
+    childLine: childLine(c),
+    gender: c.gender || null,
+    birthYear: c.birthYear != null ? c.birthYear : null,
   });
   trackEvent('life_ended', { bloodlineScore: computeBloodlineScore(), achievementsUnlocked: state.achievementsUnlocked || [] });
   trackMilestone('first_life_completed');
@@ -3016,7 +3706,9 @@ function shareRole(entry){
   return job ? `${eraLabel} ${job}` : `${eraLabel} life`;
 }
 function withArticle(phrase){
-  return (/^[aeiou]/i.test(phrase) ? 'an ' : 'a ') + phrase;
+  const word = String(phrase||'').trim();
+  const useAn = /^(?:[aeiou]|hour|heir|honest|honor)/i.test(word) && !/^(?:uni(?:[^v]|$)|use|u[bcdfg]|one|eu)/i.test(word);
+  return (useAn ? 'an ' : 'a ') + word;
 }
 // The one-line hook: "My Bloodline: 4 generations, from a Wild West rancher to a 2080s physician."
 function generateBloodlineSummary(){
@@ -3076,6 +3768,7 @@ function generateShareText(c){
   const challenge = state.activeChallenge ? CHALLENGES.find(ch=>ch.id===state.activeChallenge) : null;
   const lines = [];
   lines.push('🩸 BLOODLINE');
+  lines.push(obituaryHeadline(c));
   lines.push(generateBloodlineSummary());
   if(challenge) lines.push(`🎯 Challenge: ${challenge.name}`);
   lines.push(`${c.name} — ${era.name} (${era.years})`);
@@ -3442,12 +4135,15 @@ function buildTreeChain(){
       peakStat: topStat(state.char), causeOfDeath: null,
       job: state.char.job || state.char.lastJob || null,
       highlight: topHighlightText(state.char), alive: true,
+      parentLine: parentLine(state.char),
+      spouseLine: spouseLine(state.char),
+      childLine: childLine(state.char),
     });
   }
   return chain;
 }
 
-const TRAIT_LABEL = {health:'Health',happiness:'Happiness',smarts:'Smarts',looks:'Looks',strength:'Strength',agility:'Agility'};
+const TRAIT_LABEL = {health:'Health',happiness:'Happiness',smarts:'Smarts',looks:'Looks',imagination:'Imagination',strength:'Strength',agility:'Agility'};
 
 function treeNodeHtml(f){
   const eraId = f.eraId || eraIdFromName(f.era);
@@ -3457,6 +4153,9 @@ function treeNodeHtml(f){
   const detailLine = f.alive
     ? `Age ${f.age} · still writing their story`
     : `Lived to ${f.age} · died of ${f.causeOfDeath || 'unknown causes'} · left $${totalLeft.toLocaleString()}`;
+  const parentBit = f.parentLine ? `<div class="tn-detail">Parents: ${escapeHtml(f.parentLine)}</div>` : '';
+  const spouseBit = f.spouseLine ? `<div class="tn-detail">Spouse: ${escapeHtml(f.spouseLine)}</div>` : '';
+  const childBit = f.childLine ? `<div class="tn-detail">Children: ${escapeHtml(f.childLine)}</div>` : '';
   const traitChip = traitLabel ? `<span class="tn-trait">Defining trait: ${traitLabel}</span>` : '';
   const highlightLine = f.highlight ? `<div class="tn-detail tn-quote">"${escapeHtml(f.highlight)}"</div>` : '';
   return `
@@ -3467,6 +4166,9 @@ function treeNodeHtml(f){
       </div>
       <div class="tn-era">${escapeHtml(f.era)}${f.alive ? ' · currently living' : ''}</div>
       <div class="tn-detail">${detailLine}</div>
+      ${parentBit}
+      ${spouseBit}
+      ${childBit}
       ${traitChip}
       ${highlightLine}
     </div>`;
@@ -3757,7 +4459,7 @@ function renderSetup(){
   const streakLine = currentStreak >= 2 ? `<p style="color:var(--text-dim);font-size:0.82rem;margin:0 0 8px;">🔥 ${currentStreak}-day streak — you've checked in ${currentStreak} days in a row.</p>` : '';
   setupEl.innerHTML = `
     <h2 style="margin-top:0;">Start a Bloodline</h2>
-    <p style="color:var(--text-dim);font-size:0.9rem;">Pick the era your family's story begins in. When this character dies, you'll be able to continue as their child in the next era.</p>
+    <p style="color:var(--text-dim);font-size:0.9rem;">Pick the era your family's story begins in. Date, marry, and raise children if you want — when this character dies, you continue as one of them in the next era. No children? A niece, nephew, or an adoption can carry the name.</p>
     ${streakLine}
     ${challengeBanner}
     ${dailyBanner}
@@ -3846,7 +4548,38 @@ function statBar(label, key, value){
     <div class="stat-bar"><div class="stat-fill" style="width:${value}%;"></div></div></div>`;
 }
 
-const ROLE_LABEL = {mother:'Mother',father:'Father',sibling:'Sibling',pet:'Pet',bestfriend:'Best Friend',friend:'Friend',partner:'Partner',teacher:'Teacher',boss:'Boss',coworker:'Coworker'};
+const ROLE_LABEL = {mother:'Mother',father:'Father',sibling:'Sibling',pet:'Pet',bestfriend:'Best Friend',friend:'Friend',partner:'Partner',teacher:'Teacher',boss:'Boss',coworker:'Coworker',interest:'New acquaintance',ex:'Ex',child:'Child'};
+function roleLabel(r){
+  if(!r) return '';
+  if(r.role === 'child'){
+    const word = r.gender === 'woman' ? 'Daughter' : r.gender === 'man' ? 'Son' : 'Child';
+    return word + (r.age != null ? ', age '+r.age : '');
+  }
+  if(r.role === 'partner'){
+    const stage = partnerStage(r);
+    const ageBit = r.age != null ? ' · '+r.age : '';
+    if(stage === 'married' || r.married) return 'Spouse'+ageBit;
+    if(stage === 'engaged') return (r.gender === 'woman' ? 'Fiancée' : 'Fiancé')+ageBit;
+    return 'Dating'+ageBit;
+  }
+  const base = ROLE_LABEL[r.role] || r.role;
+  if(r.age != null && (r.role === 'mother' || r.role === 'father' || r.role === 'sibling' || r.role === 'ex' || r.role === 'interest')) return base+' · '+r.age;
+  return base;
+}
+function householdRosterHtml(c){
+  const parents = parentLine(c);
+  const spouse = spouseLine(c);
+  const kids = (c.relationships||[]).filter(r => r.role === 'child' && !r.deceased);
+  const memory = (c.relationships||[]).filter(r => r.deceased);
+  const bits = [];
+  if(c.lineageNote) bits.push(`<div class="lineage-note">${escapeHtml(c.lineageNote)}</div>`);
+  if(c.birthYear) bits.push(`<div class="household-line"><strong>Born:</strong> ${c.birthYear}${c.originBirthYear && c.originBirthYear !== c.birthYear ? ' in this chapter (first born '+c.originBirthYear+')' : ''}</div>`);
+  if(parents) bits.push(`<div class="household-line"><strong>Parents:</strong> ${escapeHtml(parents)}</div>`);
+  bits.push(`<div class="household-line"><strong>Spouse:</strong> ${spouse ? escapeHtml(spouse) : 'none'}</div>`);
+  bits.push(`<div class="household-line"><strong>Children:</strong> ${kids.length ? kids.map(k => escapeHtml(displayName(k)+' (age '+(k.age==null?'?':k.age)+', born '+(k.birthYear||'—')+')')).join('; ') : 'none yet'}</div>`);
+  if(memory.length) bits.push(`<div class="household-line"><strong>In memory:</strong> ${memory.map(r => escapeHtml(displayName(r))).join(', ')}</div>`);
+  return bits.join('');
+}
 
 const JOB_TIER_LABEL = { fallback:'Fallback', standard:'Standard', desirable:'Desirable' };
 // The career board — every job in the character's era, locked or not, with
@@ -3906,6 +4639,7 @@ let activeTab = 'life';
 
 function renderGame(){
   if(ffActive) return; // suppress intermediate paints while fast-forwarding a chosen starting age
+  if(state.char) migrateCharacter(state.char);
   setupEl.style.display='none'; deathEl.style.display='none'; gameEl.style.display='block';
   const c = state.char;
   const era = ERAS[c.eraIndex];
@@ -3920,7 +4654,7 @@ function renderGame(){
 
   const relHtml = c.relationships.filter(r=>r.active).map(r=>`
     <div class="rel-item">
-      <div class="rel-name"><span>${displayName(r)}</span><span class="role">${(r.role === 'partner' && r.married) ? 'Spouse' : (ROLE_LABEL[r.role]||r.role)}</span></div>
+      <div class="rel-name"><span>${escapeHtml(displayName(r))}</span><span class="role">${escapeHtml(roleLabel(r))}</span></div>
       <div class="rel-bar"><div class="rel-fill" style="width:${r.closeness}%;"></div></div>
     </div>`).join('');
 
@@ -3940,6 +4674,7 @@ function renderGame(){
     relationships: `<div class="rel-section">${relHtml || '<div style="font-size:0.8rem;color:var(--text-dim);">No relationships yet.</div>'}</div>`,
     finances: `<div class="owned-section"><h4>Owned</h4><div class="owned-list">${ownedHtml}</div></div>${creditHtml}${careerBoardHtml(c)}`,
     family: `<div class="legacy-box"><h4>Family Legacy — Gen ${state.generation}</h4>
+      ${householdRosterHtml(c)}
       ${c.legacy ? `<div class="legacy-inheritance"><strong>Inherited from ${escapeHtml(c.legacy.parentName)}</strong><br>$${c.legacy.inheritedEstate.toLocaleString()} estate · +15 ${escapeHtml(c.legacy.inheritedTrait)} · +${c.legacy.familyReputation} starting Happiness from family reputation<br><span style="color:var(--text-dim);font-size:0.78rem;">${escapeHtml(c.legacy.parentHighlight || 'A life remembered by the next generation.')}</span></div>` : ''}
       ${ state.familyLog.length === 0 ? '<div>No ancestors yet — you\'re the first.</div>'
          : state.familyLog.map(f=>`<div>Gen ${f.gen}: <strong>${f.name}</strong> (${f.era}) — lived to ${f.age}, left $${((f.money||0)+(f.savings||0)-(f.debt||0)).toLocaleString()}</div>`).join('') }
@@ -3980,8 +4715,8 @@ function renderGame(){
         ${statBar('Agility','agility',c.stats.agility||0)}
         <div class="money-line"><span>Cash</span><span class="amt">$${c.money.toLocaleString()}</span></div>
         ${c.savings ? `<div class="money-line"><span>Savings</span><span class="amt">$${c.savings.toLocaleString()}</span></div>` : ''}
-        ${c.job ? `<div class="job-line">Earning ~$${c.salary.toLocaleString()}/yr as a ${c.job}${c.jobTenure ? ` (${c.jobTenure} yr${c.jobTenure===1?'':'s'})` : ''}</div>` : ''}
-        ${c.secondJob ? `<div class="job-line">Also working as a ${c.secondJob} (+$${c.secondSalary.toLocaleString()}/yr)</div>` : ''}
+        ${c.job ? `<div class="job-line">Earning ~$${c.salary.toLocaleString()}/yr as ${escapeHtml(withArticle(c.job))}${c.jobTenure ? ` (${c.jobTenure} yr${c.jobTenure===1?'':'s'})` : ''}</div>` : ''}
+        ${c.secondJob ? `<div class="job-line">Also working as ${escapeHtml(withArticle(c.secondJob))} (+$${c.secondSalary.toLocaleString()}/yr)</div>` : ''}
         ${skillsHtml(c)}
       </div>
 
@@ -4073,7 +4808,7 @@ function renderGame(){
   document.getElementById('load-game-btn').onclick = ()=>{
     // Loading immediately replaces the live character with no undo — confirm
     // first so an accidental click (or idle curiosity) can't wipe a run.
-    if(confirm('Loading a save will replace your current character. Any unsaved progress will be lost. Continue?')) triggerLoad();
+    openConfirmModal('Loading a save will replace your current character. Any unsaved progress will be lost. Continue?', triggerLoad);
   };
   const treeBtn = document.getElementById('view-tree-btn');
   if(treeBtn) treeBtn.onclick = openFamilyTree;
@@ -4081,6 +4816,279 @@ function renderGame(){
   if(achBtn) achBtn.onclick = openAchievements;
   const myStatsBtn = document.getElementById('view-my-stats-btn');
   if(myStatsBtn) myStatsBtn.onclick = openMyStats;
+}
+
+function parentLine(c){
+  if(!c) return '';
+  const moms = (c.relationships||[]).filter(r=>r.role==='mother').map(displayName);
+  const dads = (c.relationships||[]).filter(r=>r.role==='father').map(displayName);
+  return moms.concat(dads).join(' & ');
+}
+function spouseLine(c){
+  const s = currentSpouse(c);
+  return s ? displayName(s) : '';
+}
+function childLine(c){
+  const kids = (c.relationships||[]).filter(r=>r.role==='child');
+  if(!kids.length) return '';
+  return kids.map(k=> displayName(k) + (k.birthYear ? ' ('+k.birthYear+')' : '') + (k.deceased ? ', passed' : '')).join(', ');
+}
+function moneyShort(n){
+  const v = Math.round(n||0);
+  const sign = v < 0 ? '-' : '';
+  const abs = Math.abs(v);
+  if(abs >= 10000) return sign + '$' + Math.round(abs/1000) + 'K';
+  return sign + '$' + abs.toLocaleString();
+}
+const OBIT_PAPERS = {
+  wildwest:{ masthead:'The Dust Creek Clarion', town:'Dust Creek, Territory', kicker:'Frontier broadsheet' },
+  twenties:{ masthead:'The Marlowe Daily Echo', town:'Marlowe', kicker:'City daily' },
+  postwar:{ masthead:'The Elmwood Heights Gazette', town:'Elmwood Heights', kicker:'Evening tabloid' },
+  modern:{ masthead:'Harborline', town:'Harbor City', kicker:'News' },
+  future:{ masthead:'ORBIT FEED  ·  SECTOR 4', town:'New Cascadia', kicker:'Live feed' },
+};
+const CAUSE_HEADLINES = {
+  'a long illness':'DIES AFTER A LONG ILLNESS',
+  'failing health':'DIES AS HEALTH FAILS',
+  'a fading heart':'DIES OF A FADING HEART',
+  'old age':'DIES OF OLD AGE',
+  'a sudden accident':'DIES IN FREAK ACCIDENT',
+  'an unexpected turn':'DIES UNEXPECTEDLY',
+};
+const CAUSE_ASIDES = {
+  'a long illness':'The town is calling it a long goodbye, which is kinder than the sickroom was.',
+  'failing health':'Everyone saw it coming and still acted surprised, which is a kind of love.',
+  'a fading heart':'The heart, it turns out, keeps a schedule of its own.',
+  'old age':'They got the rare privilege of sticking around long enough to repeat the good stories.',
+  'a sudden accident':'Witnesses agree it was a freak thing, which is what people say when they are being decent.',
+  'an unexpected turn':'Nobody had the ending penciled in, least of all the deceased.',
+};
+function obituaryIssue(c){
+  const era = ERAS[c.eraIndex];
+  const start = eraStartYear(era);
+  const end = eraEndYear(era);
+  const trueYear = (c.birthYear != null ? c.birthYear : start) + (c.age||0);
+  const year = Math.max(start, Math.min(end, trueYear));
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const month = months[(year + (c.age||0)) % 12];
+  const day = 1 + ((year * 3 + (c.age||0) * 5) % 27);
+  const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const weekday = weekdays[(year + day) % 7];
+  return { year, trueYear, month, day, weekday, clamped: year !== trueYear };
+}
+function obituaryHeadline(c){
+  const job = String(c.job || c.lastJob || 'RESIDENT').toUpperCase();
+  const cause = CAUSE_HEADLINES[c.causeOfDeath] || 'HAS DIED';
+  const estate = (c.money||0) + (c.savings||0) - outstandingDebt(c);
+  const kids = livingChildren(c);
+  const heirs = kids.length === 0 ? 'NO DIRECT HEIRS' : kids.length === 1 ? 'ONE HEIR' : (kids.length + ' HEIRS');
+  return `LOCAL ${job} ${String(c.name||'').toUpperCase()}, ${c.age}, ${cause}; LEAVES ${moneyShort(estate)} AND ${heirs}`;
+}
+function obituaryModel(c){
+  const era = ERAS[c.eraIndex];
+  const paper = OBIT_PAPERS[era.id] || OBIT_PAPERS.modern;
+  const issue = obituaryIssue(c);
+  const trait = TRAIT_LABEL[topStat(c)] || topStat(c);
+  const spouse = currentSpouse(c);
+  const kids = (c.relationships||[]).filter(r=>r.role==='child');
+  const living = kids.filter(k=>!k.deceased);
+  const estate = (c.money||0) + (c.savings||0) - outstandingDebt(c);
+  const score = computeBloodlineScore();
+  const job = c.job || c.lastJob;
+  const highlights = topShareHighlights(c, 2);
+  const sentences = [];
+  sentences.push(`${c.name}, ${c.age}, died of ${c.causeOfDeath || 'causes the paper would not print'} during the years of ${era.name}.`);
+  sentences.push(CAUSE_ASIDES[c.causeOfDeath] || 'The paper extends its sympathies, and its curiosity.');
+  if(job) sentences.push(`They made a living as ${withArticle(job)}, and people will remember the ${String(trait).toLowerCase()} before they remember the paycheck.`);
+  else sentences.push(`They never settled on one trade. ${trait} is what the family will brag about anyway.`);
+  if(spouse) sentences.push(`Survived in marriage by ${spouse.name}.`);
+  else sentences.push(`No spouse is listed in the family record.`);
+  if(living.length) sentences.push(`Survived by ${living.map(k=> displayName(k) + (k.birthYear ? ', born '+k.birthYear : '')).join('; ')}.`);
+  else if(kids.length) sentences.push(`The children of the house did not outlive them.`);
+  else sentences.push(`No children of their own are left to carry the name.`);
+  sentences.push(`The estate comes to $${estate.toLocaleString()}. Bloodline Score: ${score.toLocaleString()}.`);
+  if(highlights[0]) sentences.push(`Already being retold: ${highlights[0]}`);
+  const sub = `${trait} to the end.${spouse ? ' Spouse: '+displayName(spouse)+'.' : ''} ${living.length} living ${living.length===1?'child':'children'}. Score ${score.toLocaleString()}.`;
+  const dateline = `${paper.town} · ${issue.weekday}, ${issue.month} ${issue.day}, ${issue.year}`;
+  return { eraId:era.id, masthead:paper.masthead, kicker:paper.kicker, dateline, headline:obituaryHeadline(c), subhead:sub, body:sentences.join(' '), trait, estate, score };
+}
+function renderObituaryHtml(c){
+  const m = obituaryModel(c);
+  return `<article class="obit obit-${m.eraId}" id="obituary">
+    <div class="obit-kicker">${escapeHtml(m.kicker)} · ${escapeHtml(m.dateline)}</div>
+    <h2 class="obit-mast">${escapeHtml(m.masthead)}</h2>
+    <div class="obit-rule"></div>
+    <div class="obit-date">${escapeHtml(m.dateline)}</div>
+    <div class="obit-rule"></div>
+    <h3 class="obit-headline">${escapeHtml(m.headline)}</h3>
+    <p class="obit-sub">${escapeHtml(m.subhead)}</p>
+    <p class="obit-body">${escapeHtml(m.body)}</p>
+  </article>
+  <div class="btn-row" style="justify-content:center;margin-top:-6px;">
+    <button class="btn-secondary" id="download-obit-btn" type="button">Download front page</button>
+  </div>`;
+}
+function generateObituaryCanvas(c){
+  const m = obituaryModel(c);
+  const canvas = document.createElement('canvas');
+  canvas.width = 900; canvas.height = 1200;
+  const ctx = canvas.getContext('2d');
+  const palettes = {
+    wildwest:{ bg:'#f3e2c4', ink:'#1c140c', accent:'#1c140c', font:'Georgia' },
+    twenties:{ bg:'#e7e1d4', ink:'#161616', accent:'#161616', font:'Georgia' },
+    postwar:{ bg:'#fbf7ef', ink:'#1a1a1a', accent:'#c0392b', font:'Georgia' },
+    modern:{ bg:'#f4f6fb', ink:'#12141c', accent:'#3b6cff', font:'Segoe UI, Arial' },
+    future:{ bg:'#071018', ink:'#d7fbff', accent:'#7ef0ff', font:'Courier New' },
+  };
+  const pal = palettes[m.eraId] || palettes.modern;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(m.eraId === 'future'){
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.strokeRect(18,18,864,1164);
+  } else if(m.eraId === 'postwar'){
+    ctx.fillStyle = pal.accent; ctx.fillRect(0,0,canvas.width,28);
+  } else {
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 4; ctx.strokeRect(28,28,844,1144);
+    ctx.lineWidth = 1; ctx.strokeRect(40,40,820,1120);
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = m.eraId === 'postwar' ? pal.accent : pal.accent;
+  let y = m.eraId === 'future' ? 90 : 110;
+  ctx.font = `700 ${m.eraId==='future'?28:46}px ${pal.font}`;
+  wrapCanvasText(ctx, m.masthead, 760).forEach(line=>{ ctx.fillText(line, 450, y); y += m.eraId==='future'?36:52; });
+  ctx.fillStyle = pal.ink;
+  ctx.font = `400 18px ${pal.font}`;
+  ctx.fillText(m.dateline, 450, y + 8);
+  y += 36;
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(830, y); ctx.stroke();
+  y += 48;
+  ctx.fillStyle = pal.ink;
+  ctx.font = `700 ${m.eraId==='modern'?30:26}px ${pal.font}`;
+  const headLines = wrapCanvasText(ctx, m.headline, 760);
+  headLines.forEach(line=>{ ctx.fillText(line, 450, y); y += 36; });
+  y += 10;
+  ctx.font = `italic 400 20px ${pal.font}`;
+  ctx.fillStyle = m.eraId === 'future' ? '#9ee7f0' : pal.ink;
+  wrapCanvasText(ctx, m.subhead, 760).forEach(line=>{ ctx.fillText(line, 450, y); y += 28; });
+  y += 16;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink;
+  ctx.font = `400 22px ${pal.font}`;
+  wrapCanvasText(ctx, m.body, 760).forEach(line=>{ ctx.fillText(line, 70, y); y += 32; });
+  ctx.textAlign = 'center';
+  ctx.font = `700 18px ${pal.font}`;
+  ctx.fillStyle = pal.accent;
+  ctx.fillText('Bloodline  ·  playbloodline.netlify.app', 450, 1140);
+  return canvas;
+}
+function downloadObituaryImage(c){
+  const safeName = c.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+  downloadCanvasPng(generateObituaryCanvas(c), `bloodline-obituary-${safeName}.png`);
+}
+function strongStatKey(traits, fallback){
+  if(!traits) return fallback || 'happiness';
+  let best = fallback || 'happiness';
+  let bestV = -1;
+  Object.keys(traits).forEach(k=>{
+    if(typeof traits[k] === 'number' && traits[k] > bestV){ bestV = traits[k]; best = k; }
+  });
+  return best;
+}
+function heirCandidates(c){
+  const nextEra = ERAS[Math.min(c.eraIndex + 1, ERAS.length - 1)];
+  const kids = livingChildren(c);
+  if(kids.length){
+    return kids.map(k=>{
+      const stat = strongStatKey(k.traits, topStat(c));
+      return {
+        kind:'child', rel:k, fullName:k.name, gender:k.gender || inferGenderFromName(k.name),
+        traits:k.traits || inheritTraits(c.stats, randomTraits()),
+        jr:!!k.jr || isJuniorName(k.name),
+        originBirthYear:k.birthYear, parentAgeAtBirth:k.parentAgeAtBirth,
+        otherParentName:k.otherParentName, otherParentGender:k.otherParentGender,
+        otherParentAgeAtBirth:k.otherParentAgeAtBirth, bornInMarriage:!!k.bornInMarriage,
+        stat,
+        label:`Continue as ${displayName(k)} (age ${k.age==null?'?':k.age}${k.birthYear?', born '+k.birthYear:''}, strong ${TRAIT_LABEL[stat]||stat})`,
+      };
+    });
+  }
+  const heirs = [];
+  const surname = c.surname || deriveSurname(c.name);
+  const siblings = (c.relationships||[]).filter(r => r.role === 'sibling');
+  if(siblings.length){
+    const sib = siblings[0];
+    const gender = Math.random() < 0.5 ? 'woman' : 'man';
+    const picked = firstNameForEraGender(nextEra.id, gender, takenFirstNames(c));
+    const sibGender = sib.gender || inferGenderFromName(sib.name);
+    const spouseGender = sibGender === 'woman' ? 'man' : 'woman';
+    const spousePick = firstNameForEraGender(ERAS[c.eraIndex].id, spouseGender, takenFirstNames(c).concat([picked.first]));
+    const traits = inheritTraits(c.stats, randomTraits());
+    const stat = strongStatKey(traits, topStat(c));
+    heirs.push({
+      kind:'nibling', fullName:fullNameFromPick(picked, surname), gender, traits, jr:picked.jr, stat,
+      viaName:sib.name, viaGender:sibGender,
+      viaSpouseName:fullNameFromPick(spousePick, pick(LAST_NAMES)), viaSpouseGender:spouseGender,
+      explainRole: gender === 'woman' ? 'niece' : 'nephew',
+      label:`Continue as ${picked.jr ? picked.first+' Jr.' : picked.first}, your ${gender==='woman'?'niece':'nephew'} — child of ${displayName(sib)} (strong ${TRAIT_LABEL[stat]||stat})`,
+    });
+  }
+  const ag = Math.random() < 0.5 ? 'woman' : 'man';
+  const ap = firstNameForEraGender(nextEra.id, ag, takenFirstNames(c));
+  const traits = inheritTraits(c.stats, randomTraits());
+  const stat = strongStatKey(traits, topStat(c));
+  heirs.push({
+    kind:'adopt', fullName:fullNameFromPick(ap, surname), gender:ag, traits, jr:false, stat,
+    label:`Adopt ${ap.first} and continue the ${surname} bloodline (strong ${TRAIT_LABEL[stat]||stat})`,
+  });
+  return heirs;
+}
+function buildHeirHousehold(c, heir){
+  const parents = [];
+  const pushParent = (person)=>{ if(person && person.name) parents.push(person); };
+  if(heir.kind === 'child'){
+    const pcGender = c.gender || inferGenderFromName(c.name);
+    const pcAge = heir.parentAgeAtBirth != null ? heir.parentAgeAtBirth : 28;
+    pushParent({ role: pcGender==='man'?'father':'mother', name:c.name, gender:pcGender, age:Math.max(18, Math.min(55, pcAge)), jr:!!c.jr || isJuniorName(c.name), fromLineage:true, traits:Object.assign({}, c.stats) });
+    if(heir.otherParentName){
+      const og = heir.otherParentGender || inferGenderFromName(heir.otherParentName);
+      const oAge = heir.otherParentAgeAtBirth != null ? heir.otherParentAgeAtBirth : pcAge;
+      pushParent({ role: og==='man'?'father':'mother', name:heir.otherParentName, gender:og, age:Math.max(18, Math.min(55, oAge)), fromLineage:true });
+    }
+    const heirAge = heir.rel && heir.rel.age != null ? heir.rel.age : 0;
+    const siblings = livingChildren(c).filter(k => k.name !== heir.fullName).map(s=>({
+      name:s.name, gender:s.gender || inferGenderFromName(s.name),
+      age:(s.age||0) - heirAge, jr:!!s.jr || isJuniorName(s.name), fromLineage:true,
+    })).filter(s => s.age >= 0 && s.age < 40);
+    return { parents, siblings };
+  }
+  if(heir.kind === 'nibling'){
+    pushParent({ role: heir.viaGender==='man'?'father':'mother', name:heir.viaName, gender:heir.viaGender, age:28, fromLineage:true });
+    pushParent({ role: heir.viaSpouseGender==='man'?'father':'mother', name:heir.viaSpouseName, gender:heir.viaSpouseGender, age:27, fromLineage:true });
+    return { parents, siblings:[] };
+  }
+  const pcGender = c.gender || inferGenderFromName(c.name);
+  pushParent({ role: pcGender==='man'?'father':'mother', name:c.name, gender:pcGender, age:32, jr:!!c.jr || isJuniorName(c.name), fromLineage:true });
+  const spouse = currentSpouse(c);
+  if(spouse){
+    const g = spouse.gender || inferGenderFromName(spouse.name);
+    pushParent({ role: g==='man'?'father':'mother', name:spouse.name, gender:g, age:31, fromLineage:true });
+  }
+  return { parents, siblings:[] };
+}
+function lineageNoteFor(c, heir, nextEra){
+  const who = firstName(heir.fullName);
+  if(heir.kind === 'child'){
+    const other = heir.otherParentName ? ` and ${firstName(heir.otherParentName)}` : '';
+    const ageBit = heir.parentAgeAtBirth != null ? ` ${personFirst(c)} was ${heir.parentAgeAtBirth} when ${who} was born.` : '';
+    const origin = heir.originBirthYear ? `${who} was born in ${heir.originBirthYear} to ${personFirst(c)}${other}.` : `${who} is the child of ${personFirst(c)}${other}.`;
+    return `${origin}${ageBit} The family story jumps forward into ${nextEra.name} (${nextEra.years}). This chapter starts with ${who}'s childhood there — the years between are folded into the record, and the parents stay the ones who actually raised them.`;
+  }
+  if(heir.kind === 'nibling'){
+    return `${personFirst(c)} died without children. The name passes to ${who}, ${heir.explainRole} of the house and child of ${firstName(heir.viaName)}. The story jumps to ${nextEra.name} (${nextEra.years}), where ${who} grows up on that branch. The estate still comes from ${personFirst(c)}.`;
+  }
+  const sibs = (c.relationships||[]).some(r => r.role === 'sibling');
+  const sibBit = sibs ? '' : ' There is no sibling left to offer a niece or nephew.';
+  return `${personFirst(c)} died without children.${sibBit} ${who} is adopted into the ${c.surname || deriveSurname(c.name)} line. The story jumps to ${nextEra.name} (${nextEra.years}) and begins with their childhood, raised in this house.`;
 }
 
 function renderDeath(c){
@@ -4104,20 +5112,19 @@ function renderDeath(c){
   const ratingKind = itchRatingPromptKind(c.generation);
   const activeChallengeObj = state.activeChallenge ? CHALLENGES.find(ch=>ch.id===state.activeChallenge) : null;
 
-  // Two candidate children to choose from at the handoff — real branching, so
-  // two people playing "the same" bloodline can end up with different stories.
-  const STAT_KEYS = ['health','happiness','smarts','looks','imagination','strength','agility'];
-  function pickDifferentStat(exclude){ let s; let guard=0; do{ s = pick(STAT_KEYS); guard++; } while(s===exclude && guard<10); return s; }
   const childSurname = c.surname || c.name.split(' ').slice(-1)[0];
-  const child1Name = firstNameForEra(nextEra.id);
-  let child2Name = firstNameForEra(nextEra.id);
-  if(child2Name === child1Name) child2Name = firstNameForEra(nextEra.id);
-  const child1Stat = bonusStat;
-  const child2Stat = pickDifferentStat(child1Stat);
+  if(!c.heirOptions) c.heirOptions = heirCandidates(c);
+  const heirs = c.heirOptions;
+  const kidCount = livingChildren(c).length;
+  const whereNext = hasNextEra ? `, growing up in <strong>${escapeHtml(nextEra.name)}</strong> (${escapeHtml(nextEra.years)})` : ', continuing the family story here';
+  const heirIntro = kidCount
+    ? `${kidCount === 1 ? 'Your child carries' : 'Your children carry'} on the ${escapeHtml(childSurname)} bloodline. ${kidCount === 1 ? 'They inherit' : 'Each inherits'} <strong>$${inheritance.toLocaleString()}</strong>${whereNext}. These are the children from this life — pick who to play next.`
+    : `You die without children of your own, so the game will not invent any. ${heirs.some(h=>h.kind==='nibling') ? 'A niece or nephew can carry the name, or you can adopt, or you can start over.' : 'There is no sibling to leave a niece or nephew. You can adopt a child into the line, or start a new bloodline.'} Whoever you choose inherits <strong>$${inheritance.toLocaleString()}</strong>${whereNext}.`;
 
   deathEl.innerHTML = `
     <div class="death-panel">
-      <h2>${c.name} has died</h2>
+      ${renderObituaryHtml(c)}
+      <h2>${escapeHtml(c.name)} has died</h2>
       <div class="epitaph">Age ${c.age} · ${era.name} · cause: ${c.causeOfDeath}</div>
       ${activeChallengeObj ? `<div class="challenge-tag">🎯 Challenge: ${escapeHtml(activeChallengeObj.name)}</div>` : ''}
       <div id="stats-teaser" class="stats-teaser" style="display:none;"></div>
@@ -4127,8 +5134,8 @@ function renderDeath(c){
         <div><div class="val">${statLabel}</div><div class="lbl">Defining Trait</div></div>
         <div><div class="val">${computeBloodlineScore().toLocaleString()}</div><div class="lbl">Bloodline Score</div></div>
       </div>
-      <p style="color:var(--text-dim);font-size:0.9rem;max-width:480px;margin:0 auto 10px;">
-        Two children carry on the ${escapeHtml(childSurname)} bloodline. Each inherits <strong>$${inheritance.toLocaleString()}</strong>${hasNextEra ? `, growing up in <strong>${nextEra.name}</strong> (${nextEra.years})` : ', continuing the family story here'} — pick who to play next.
+      <p style="color:var(--text-dim);font-size:0.9rem;max-width:560px;margin:0 auto 10px;">
+        ${heirIntro}
       </p>
 
       <div class="share-box">
@@ -4146,9 +5153,8 @@ function renderDeath(c){
       </div>
       ${ratingKind ? itchRatingPromptHtml(ratingKind) : ''}
 
-      <div class="btn-row" style="justify-content:center;">
-        <button class="btn-primary" id="continue-btn-1">Continue as ${escapeHtml(child1Name)} (strong ${STAT_LABEL_MAP[child1Stat]}) →</button>
-        <button class="btn-primary" id="continue-btn-2">Continue as ${escapeHtml(child2Name)} (strong ${STAT_LABEL_MAP[child2Stat]}) →</button>
+      <div class="heir-list">
+        ${heirs.map((h,i)=>`<button class="btn-primary" id="heir-btn-${i}" type="button">${escapeHtml(h.label)} →</button>`).join('')}
       </div>
       <div class="post-life-prompt">
         <h4>Help shape Bloodline</h4>
@@ -4169,19 +5175,32 @@ function renderDeath(c){
       </div>
     </div>`;
 
-  function continueAs(childName, childStat){
+  function continueAs(heir){
+    const stat = heir.stat || bonusStat;
     const legacy = {
       parentName: c.name,
       parentEra: era.name,
       parentAge: c.age,
       inheritedEstate: inheritance,
-      inheritedTrait: STAT_LABEL_MAP[childStat],
+      inheritedTrait: STAT_LABEL_MAP[stat] || stat,
       familyReputation,
       parentHighlight: topHighlightText(c) || `${c.name} lived to ${c.age}.`,
     };
+    const birthYear = eraStartYear(nextEra) + randInt(0, 3);
     state.generation += 1;
-    const fullName = `${childName} ${childSurname}`;
-    state.char = newCharacter(nextEraIndex, fullName, {money: inheritance, bonusStat: childStat, legacy});
+    state.char = newCharacter(nextEraIndex, heir.fullName, {
+      money: inheritance,
+      bonusStat: stat,
+      legacy,
+      gender: heir.gender,
+      traits: heir.traits,
+      birthYear,
+      originBirthYear: heir.originBirthYear,
+      jr: heir.jr,
+      lineageNote: lineageNoteFor(c, heir, nextEra),
+      heirKind: heir.kind,
+      household: buildHeirHousehold(c, heir),
+    });
     state.activeChallenge = null; // a challenge seed applies to the one life it started, not the heir
     trackMilestone('heir_continued');
     if(state.generation === 2) trackMilestone('second_generation_started');
@@ -4189,21 +5208,35 @@ function renderDeath(c){
     renderGame();
     cloudAutosave();
   }
-  document.getElementById('continue-btn-1').onclick = ()=> continueAs(child1Name, child1Stat);
-  document.getElementById('continue-btn-2').onclick = ()=> continueAs(child2Name, child2Stat);
+  heirs.forEach((heir, i)=>{
+    const btn = document.getElementById('heir-btn-'+i);
+    if(btn) btn.onclick = ()=> continueAs(heir);
+  });
+  const obitBtn = document.getElementById('download-obit-btn');
+  if(obitBtn) obitBtn.onclick = ()=>{
+    try{
+      downloadObituaryImage(c);
+      obitBtn.textContent = 'Downloaded!';
+    } catch(e){
+      obitBtn.textContent = 'Could not generate image';
+    }
+    setTimeout(()=>{ obitBtn.textContent = 'Download front page'; }, 1800);
+  };
+  closeChoiceModal(false);
   document.getElementById('view-tree-btn-death').onclick = openFamilyTree;
   document.getElementById('view-achievements-btn-death').onclick = openAchievements;
   document.getElementById('view-my-stats-btn-death').onclick = openMyStats;
   document.getElementById('new-life-btn').onclick = ()=>{
     // Wipes the whole family history (tree, achievements, Bloodline Score) —
     // confirm first, since there's no autosave to fall back on.
-    if(!confirm('Start a brand new bloodline? This clears your current family history and achievements unless you saved first.')) return;
-    state = {generation:1, familyLog:[], char:null, activeChallenge:null};
-    selectedEra = 0;
-    renderSetup();
+    openConfirmModal('Start a brand new bloodline? This clears your current family history and achievements unless you saved first.', ()=>{
+      state = {generation:1, familyLog:[], char:null, activeChallenge:null, achievementsUnlocked:[]};
+      selectedEra = 0;
+      renderSetup();
+    });
   };
   document.getElementById('load-save-btn-death').onclick = ()=>{
-    if(confirm('Loading a save will replace your current bloodline history. Continue?')) triggerLoad();
+    openConfirmModal('Loading a save will replace your current bloodline history. Continue?', triggerLoad);
   };
   document.getElementById('feedback-btn-death').onclick = ()=>openFeedbackModal('manual');
   document.getElementById('post-life-feedback-btn').onclick = ()=>openFeedbackModal('post_life');
@@ -4578,12 +5611,42 @@ function triggerLoad(){ document.getElementById('load-input').click(); }
 
 // Shared by both manual file loads and cloud "Continue Your Saved Game" —
 // same validation, same restore path, one place to keep them in sync.
+function migrateCharacter(c){
+  if(!c || c.migratedV10) return c;
+  if(!c.gender) c.gender = inferGenderFromName(c.name);
+  if(!c.surname) c.surname = deriveSurname(c.name || 'Family');
+  if(c.birthYear == null && ERAS[c.eraIndex]) c.birthYear = eraStartYear(ERAS[c.eraIndex]);
+  (c.relationships||[]).forEach(r=>{
+    if(r.role === 'partner' && !r.stage) r.stage = r.married ? 'married' : 'dating';
+    if((r.role === 'mother' || r.role === 'father') && !r.fromLineage){
+      const guessed = inferGenderFromName(r.name);
+      r.gender = r.gender || guessed;
+      if(!r.genderLocked) r.role = (r.gender === 'man') ? 'father' : 'mother';
+    }
+    if(r.age == null){
+      if(r.role === 'mother' || r.role === 'father') r.age = (c.age||0) + 30;
+      else if(r.role === 'sibling') r.age = Math.max(0, (c.age||0) + 2);
+      else if(r.role === 'partner' || r.role === 'ex') r.age = Math.max(16, c.age||18);
+    }
+    if(!r.traits && (r.role === 'partner' || r.role === 'mother' || r.role === 'father')) r.traits = randomTraits();
+    if((r.role === 'mother' || r.role === 'father') && !r.fromLineage && !r.jr && !isJuniorName(r.name) && firstName(r.name).toLowerCase() === firstName(c.name).toLowerCase()){
+      const avoid = [firstName(c.name)];
+      (c.relationships||[]).forEach(other => { if(other !== r) avoid.push(firstName(other.name)); });
+      const picked = firstNameForEraGender(ERAS[c.eraIndex] ? ERAS[c.eraIndex].id : 'modern', r.gender || 'woman', avoid);
+      r.name = fullNameFromPick(picked, c.surname);
+      r.jr = !!picked.jr;
+    }
+  });
+  c.migratedV10 = true;
+  return c;
+}
 function loadStatePayload(payload){
   if(!payload || payload.format !== 'bloodline-save' || !payload.state || !payload.state.char){
-    alert("That doesn't look like a valid Bloodline save.");
+    openNoticeModal("That doesn't look like a valid Bloodline save.");
     return false;
   }
   state = payload.state;
+  migrateCharacter(state.char);
   // keep future relationship ids from colliding with anything in the loaded save
   let maxId = 0;
   (state.char.relationships || []).forEach(r=>{
@@ -4604,7 +5667,7 @@ function handleLoadFile(evt){
       const payload = JSON.parse(reader.result);
       if(!loadStatePayload(payload)) throw new Error('invalid');
     } catch(e){
-      alert("That doesn't look like a valid Bloodline save file.");
+      openNoticeModal("That doesn't look like a valid Bloodline save file.");
     }
   };
   reader.readAsText(file);
@@ -4612,7 +5675,7 @@ function handleLoadFile(evt){
 }
 
 document.getElementById('load-input').addEventListener('change', handleLoadFile);
-document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ closeFamilyTree(); closeFeedbackModal(); } });
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ closeChoiceModal(true); closeFamilyTree(); closeFeedbackModal(); } });
 
 checkChallengeLink();
 currentStreak = updateStreak();
